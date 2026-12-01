@@ -21,28 +21,30 @@ target "_common" {
   args = {
     NAV_THRESHOLD = NAV_THRESHOLD
   }
-  cache-from = ["type=gha,scope=lgweb"]
+  cache-from = [
+    "type=gha,scope=lgweb-server",
+    "type=gha,scope=lgweb-main",
+    "type=gha,scope=lgweb-cron",
+  ]
 }
 
-# server has the widest dependency graph (compiler + preprocessor + base), so it
-# is the only target that exports the shared cache. Exporting from every target
-# would make them overwrite each other, since the gha backend stores one cache
-# entry per scope, and would multiply cache storage.
 target "server" {
   inherits = ["_common"]
   target   = "server"
   tags     = ["${REGISTRY}/lgweb-server:${IMAGE_TAG}"]
-  cache-to = ["type=gha,mode=max,scope=lgweb"]
+  cache-to = ["type=gha,mode=max,scope=lgweb-server"]
 }
 
 target "main" {
   inherits = ["_common"]
   target   = "main"
   tags     = ["${REGISTRY}/lgweb-main:${IMAGE_TAG}"]
+  cache-to = ["type=gha,mode=max,scope=lgweb-main"]
 }
 
 target "cron" {
   inherits = ["_common"]
   target   = "cron"
   tags     = ["${REGISTRY}/lgweb-cron:${IMAGE_TAG}"]
+  cache-to = ["type=gha,mode=max,scope=lgweb-cron"]
 }
