@@ -13,10 +13,6 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: true
-      matrix:
-        target: [server, main, cron]
     steps:
       - name: Checkout current branch
         uses: actions/checkout@v7
@@ -31,16 +27,10 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Build and push ${{ matrix.target }} image
-        uses: docker/build-push-action@v7
+      - name: Build and push images
+        uses: docker/bake-action@v7
         with:
-          context: .
-          file: ./infrastructure/production/Dockerfile
-          target: ${{ matrix.target }}
-          platforms: linux/amd64
+          files: ./infrastructure/production/docker-bake.hcl
           push: true
-          build-args: |
+          vars: |
             NAV_THRESHOLD=${{ vars.NAV_THRESHOLD }}
-          tags: ghcr.io/logos-gospel-web/lgweb-${{ matrix.target }}:latest
-          cache-from: type=gha,scope=${{ matrix.target }}
-          cache-to: type=gha,mode=max,scope=${{ matrix.target }}
