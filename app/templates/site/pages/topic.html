@@ -5,6 +5,38 @@
 {% load message %}
 {% load page_link %}
 
+{% partialdef row %}
+{% with audio=child|audio_dl document=child|document_dl %}
+<tr>
+    <td>
+        <a href="{{ child|page_link:topic.slug }}{{ url_suffix }}">{{ child|full_title:language }}</a>
+        {% if child|is_new:now %}
+            <span class="topic__new">NEW</span>
+        {% endif %}
+    </td>
+    {% if author_label %}
+        <td>{% localize child.author %}</td>
+    {% endif %}
+    {% if has_audio %}
+        {% if audio %}
+            <td>
+                <a href="{{ audio }}" target="_blank" download>{% translate '下載 MP3' %}</a>
+            </td>
+        {% else %}
+            <td>{% translate '不設錄音' %}</td>
+        {% endif %}
+    {% endif %}
+    {% if document %}
+        <td>
+            <a href="{{ document }}" target="_blank" download>{% translate '下載 DOC' %}</a>
+        </td>
+    {% else %}
+        <td>{% translate '不設文字檔' %}</td>
+    {% endif %}
+</tr>
+{% endwith %}
+{% endpartialdef %}
+
 {% block content %}
 {% with description=topic.description|localize end_msg=topic.end_msg|localize %}
 {% if topic.banner|localize != None %}
@@ -40,7 +72,7 @@
             </thead>
             <tbody>
                 {% for child in topic_children %}
-                    {% include '../components/topic_item.html' with page=child title=child|full_title:language url=child|page_link:topic.slug is_new=child|is_new:now audio=child|audio_dl document=child|document_dl %}
+                    {% partial row %}
                 {% endfor %}
             </tbody>
         </table>

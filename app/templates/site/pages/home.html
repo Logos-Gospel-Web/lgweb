@@ -1,11 +1,83 @@
 {% extends '../base.html' %}
 
+{% load i18n %}
+{% load localize %}
+{% load page_link %}
+
+{% partialdef slideshow %}
+{% if banners %}
+<div class="slideshow">
+    {% for banner in banners %}
+        <div class="slideshow__item">
+            {% include '../banner.html' with banner=banner.banner link=banner.target_page|page_link %}
+        </div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endpartialdef %}
+
+{% partialdef latest_row %}
+<tr>
+    <td class="latest__date">
+        <span class="latest__month">{{ msg.publish|date:'M' }}</span>
+        <span class="latest__year">{{ msg.publish|date:'Y' }}</span>
+    </td>
+    <td class="latest__page">
+        <div class="latest__page__inner">
+            <div class="latest__title latest__item">
+                <a class="link--hover" href="{{ msg|page_link }}{{ url_suffix }}">{% localize msg.title %}</a>
+            </div>
+            <div class="latest__parent latest__item">
+                <a class="link--hover" href="{{ msg.parent|page_link }}{{ url_suffix }}">{% localize msg.parent.title %}</a>
+            </div>
+        </div>
+    </td>
+</tr>
+{% endpartialdef %}
+
+{% partialdef latest %}
+{% if latest_messages %}
+<h2 class="home__title">{% translate '最新信息' %}</h2>
+<table class="latest">
+    <tbody>
+        {% for msg in latest_messages %}
+            {% partial latest_row %}
+        {% endfor %}
+    </tbody>
+</table>
+{% endif %}
+{% endpartialdef %}
+
+{% partialdef promotion %}
+{% if promotions %}
+<h2 class="home__title">{% translate '信息推介' %}</h2>
+<div class="promotions">
+    {% for promotion in promotions %}
+        <div class="promo">
+            <a class="promo__inner" href="{{ promotion.page|page_link }}{{ url_suffix }}">
+                <div class="promo__left">
+                    <div class="promo__left__inner">
+                        <div class="promo__image" style="background-image:url('{{ promotion.image.url }}')"></div>
+                        <div class="promo__alt">{{ promotion.alt }}</div>
+                    </div>
+                </div>
+                <div class="promo__right">
+                    <div class="promo__title">{{ promotion.title }}</div>
+                    <div class="promo__description">{{ promotion.description }}</div>
+                </div>
+            </a>
+        </div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endpartialdef %}
+
 {% block content %}
 <main class="main">
-    {% include '../components/homepage/slideshow.html' %}
+    {% partial slideshow %}
     <div class="body">
-        {% include '../components/homepage/latest.html' %}
-        {% include '../components/homepage/promotion.html' %}
+        {% partial latest %}
+        {% partial promotion %}
     </div>
 </main>
 {% endblock content %}

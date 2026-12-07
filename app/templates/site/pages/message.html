@@ -5,6 +5,20 @@
 {% load message %}
 {% load page_link %}
 
+{% partialdef breadcrumb %}
+<nav class="breadcrumb">
+    {% for item in breadcrumb %}
+        <span class="breadcrumb__item">
+            {% if item.url %}
+                <a class="link--hover" href="{{ item.url }}{{ url_suffix }}">{{ item.title }}</a>
+            {% else %}
+                <span>{{ item.title }}</span>
+            {% endif %}
+        </span>
+    {% endfor %}
+</nav>
+{% endpartialdef %}
+
 {% block content %}
 {% with audio_player=message|audio audio=message|audio_dl document=message|document_dl %}
 {% if message.banner|localize != None %}
@@ -14,7 +28,7 @@
 {% endif %}
 <main class="main sidebar-container">
     <div class="body">
-        {% include '../components/message/breadcrumb.html' %}
+        {% partial breadcrumb %}
         {% if message.banner|localize == None %}
             <h1 class="title">{% localize message.title %}</h1>
         {% endif %}

@@ -1,4 +1,19 @@
 {% load banner %}
+
+{% partialdef content %}
+<div class="banner__table">
+    {% if banner.offset_y > 0 %}<div class="banner__row" style="height:{{ banner.offset_y }}%"></div>{% endif %}
+    <div class="banner__row">
+        {% if banner.offset_x > 0 %}<div class="banner__cell" style="width:{{ banner.offset_x }}%"></div>{% endif %}
+        <div class="banner__cell" style="font-size:{{ banner.font_size }}px">
+            <span class="banner__text" style="{{ banner|banner_text_style }}">{{ banner.title }}</span>
+        </div>
+        {% if banner.offset_x < 0 %}<div class="banner__cell" style="width:{{ banner.offset_x|absolute }}%"></div>{% endif %}
+    </div>
+    {% if banner.offset_y < 0 %}<div class="banner__row" style="height:{{ banner.offset_y|absolute }}%"></div>{% endif %}
+</div>
+{% endpartialdef %}
+
 {% with srcset=banner|srcset %}
 <div class="banner">
     <picture class="banner__picture">
@@ -10,12 +25,12 @@
     {% if link %}
         <a href="{{ link }}{{ url_suffix }}" draggable="false" title="{{ banner.title }}" class="banner__inner link--hidden">
             {% if not banner.hide_title %}
-                {% include "./banner_content.html" %}
+                {% partial content %}
             {% endif %}
         </a>
     {% elif not banner.hide_title %}
         <div class="banner__inner">
-            {% include "./banner_content.html" %}
+            {% partial content %}
         </div>
     {% endif %}
 </div>

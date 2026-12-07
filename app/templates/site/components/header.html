@@ -1,0 +1,88 @@
+{% load i18n %}
+{% load localize %}
+{% load page_link %}
+{% translate 'Switch Language' as switch_language_title %}
+{% translate '聯絡我們' as contact_title %}
+{% url 'contact' language as contact_url %}
+
+{% partialdef child %}
+{% with link=child.page|page_link %}
+<li class="nav__subitem">
+    {% if link %}
+        <a href="{{ link }}{{ url_suffix }}" class="nav__subitem__inner">
+            <span class="nav__subitem__text">{% localize child.title %}</span>
+        </a>
+    {% else %}
+        <span class="nav__subitem__inner">
+            <span class="nav__subitem__text">{% localize child.title %}</span>
+        </span>
+    {% endif %}
+</li>
+{% endwith %}
+{% endpartialdef %}
+
+{% partialdef parent %}
+<li class="nav__item">
+    {% if link %}
+        <a href="{{ link }}{{ url_suffix }}" class="nav__item__inner">
+            <span class="nav__item__text">{% localize title %}</span>
+            {% if children %}
+                <span class="icon nav__arrow nav__expand"></span>
+            {% endif %}
+        </a>
+    {% else %}
+        <span class="nav__item__inner{% if children %} nav__expand{% endif %}">
+            <span class="nav__item__text">{% localize title %}</span>
+            {% if children %}
+                <span class="icon nav__arrow"></span>
+            {% endif %}
+        </span>
+    {% endif %}
+    {% if children %}
+        <ul class="nav__sublist">
+            {% for child in children %}
+                {% partial child %}
+            {% endfor %}
+        </ul>
+    {% endif %}
+</li>
+{% endpartialdef %}
+
+{% partialdef menu %}
+<nav class="nav">
+    <ul class="nav__list">
+        {% for item in menu %}
+            {% with children=item.children.all link=item.page|page_link title=item.title %}
+                {% partial parent %}
+            {% endwith %}
+        {% endfor %}
+        {% with link=contact_url title=contact_title %}
+            {% partial parent %}
+        {% endwith %}
+        {% with link=request.path|switch_language title=switch_language_title %}
+            {% partial parent %}
+        {% endwith %}
+    </ul>
+</nav>
+{% endpartialdef %}
+
+<header>
+    <div class="header">
+        <div class="header__inner">
+            <div class="header__item header__offcanvas">
+                <div class="header__offcanvas__inner">
+                    <div class="header__offcanvas__icon"></div>
+                </div>
+            </div>
+            <div class="header__item header__title">
+                <a class="header__title__link" href="{% url 'home' language %}{{ url_suffix }}">
+                    <span>{% translate '聖道福音網' %}</span>
+                    <span class="header__title__subtitle"> Logos Gospel Web</span>
+                </a>
+            </div>
+            <div class="header__item header__menu">
+                {% partial menu %}
+            </div>
+        </div>
+    </div>
+</header>

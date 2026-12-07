@@ -3,6 +3,21 @@
 {% load i18n %}
 {% load localize %}
 {% load page_link %}
+{% load message %}
+
+{% partialdef item %}
+<div class="blog">
+    <h2 class="blog__title">
+        <a class="link--hover" href="{{ child|page_link:topic.slug }}{{ url_suffix }}">{% localize child.title %}</a>
+    </h2>
+    <div>{% blocktranslate with year=child.publish|date:'Y' month=child.publish|date:'n' %}{{ year }}年{{ month }}月{% endblocktranslate %}</div>
+    <div class="blog__author">{% localize child.author %}</div>
+    <article class="richtext">{{ child.content|localize|preview|safe }}</article>
+    <div class="blog__further">
+        <a class="link" href="{{ child|page_link:topic.slug }}{{ url_suffix }}">{% translate "(深入瞭解...)" %}</a>
+    </div>
+</div>
+{% endpartialdef %}
 
 {% block content %}
 {% if topic.banner|localize != None %}
@@ -20,8 +35,8 @@
                 {% include '../components/sidebar_content.html' %}
             </div>
         {% endif %}
-        {% for child in topic_children reversed  %}
-            {% include '../components/blog_item.html' with page=child slug=topic.slug %}
+        {% for child in topic_children reversed %}
+            {% partial item %}
         {% endfor %}
     </div>
     {% include '../components/sidebar.html' %}
