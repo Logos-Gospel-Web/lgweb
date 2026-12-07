@@ -2,7 +2,7 @@
 
 # ========================================
 
-FROM alpine:3.24.4 AS compiler
+FROM alpine:3.23.8 AS compiler
 
 WORKDIR /assets
 
@@ -20,7 +20,7 @@ RUN npx rspack --mode=production --env output=/compiled --env navThreshold=$NAV_
 
 # ========================================
 
-FROM alpine:3.24.4 AS base
+FROM alpine:3.23.8 AS base
 
 WORKDIR /lgweb
 
