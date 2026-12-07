@@ -111,7 +111,6 @@ class TopicAdmin(admin.ModelAdmin):
     )
     class Media:
         js = ('admin/buttons.js',)
-        css = { 'all': ('admin/admin.css',) }
 
 @admin.register(Message)
 class MessageAdmin(admin.ModelAdmin):
@@ -126,7 +125,6 @@ class MessageAdmin(admin.ModelAdmin):
     )
     class Media:
         js = ('admin/buttons.js',)
-        css = { 'all': ('admin/admin.css',) }
 
 class ChildMenuItemForm(forms.ModelForm):
     class Meta:
