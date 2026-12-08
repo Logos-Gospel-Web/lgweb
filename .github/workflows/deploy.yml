@@ -25,7 +25,7 @@ jobs:
           docker context create remote --docker "host=ssh://$SSH_USERNAME@$SSH_HOST"
           docker context use remote
         env:
-          SSH_HOST: ${{ vars.WEB_DOMAIN }}
+          SSH_HOST: ${{ vars.SSH_HOST }}
           SSH_USERNAME: ${{ vars.SSH_USERNAME }}
           SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
 
@@ -53,9 +53,9 @@ jobs:
           S3_CUSTOM_DOMAIN: "${{ vars.S3_CUSTOM_DOMAIN }}"
           HEAD_INJECT: "${{ vars.HEAD_INJECT }}"
           GOATCOUNTER_HOSTNAME: "${{ vars.GOATCOUNTER_HOSTNAME }}"
-          WEB_HOSTNAME: "https://www.${{ vars.WEB_DOMAIN }}"
-          WEB_REDIR_HOSTNAME: "http://${{ vars.WEB_DOMAIN }}, https://${{ vars.WEB_DOMAIN }}, http://www.${{ vars.WEB_DOMAIN }}"
-          WEB_REDIR_TARGET: "https://www.${{ vars.WEB_DOMAIN }}"
+          WEB_HOSTNAME: "${{ vars.WEB_HOSTNAME }}"
+          WEB_REDIR_HOSTNAME: "${{ vars.WEB_REDIR_HOSTNAME }}"
+          WEB_REDIR_TARGET: "${{ vars.WEB_REDIR_TARGET }}"
           NAV_THRESHOLD: "${{ vars.NAV_THRESHOLD }}"
           MAXMIND_LICENSE: "${{ secrets.MAXMIND_LICENSE }}"
           MEILI_MASTER_KEY: "${{ secrets.MEILI_MASTER_KEY }}"
