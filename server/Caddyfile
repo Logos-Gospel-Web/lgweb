@@ -1,4 +1,4 @@
-{$WEB_HOSTNAME} {
+{$WEB_URL} {
     root * /
     header -Server
     header -Via
@@ -38,7 +38,7 @@
     }
 }
 
-{$WEB_REDIR_HOSTNAME} {
+{$WEB_REDIR_URL} {
     header -Server
     header -Via
     header -Age
