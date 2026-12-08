@@ -4,17 +4,32 @@ on:
   push:
     branches:
       - master
+      - develop
   workflow_dispatch:
 
 permissions:
   contents: read
   packages: write
 
-env:
-  IMAGE_TAG: latest
-
 jobs:
+  meta:
+    runs-on: ubuntu-latest
+    outputs:
+      tags: ${{ steps.meta.outputs.tags }}
+    steps:
+      - name: Determine image tags
+        id: meta
+        run: |
+          case "${GITHUB_REF}" in
+            refs/heads/master)  tags="latest stable" ;;
+            refs/heads/develop) tags="edge" ;;
+            *)                  tags="" ;;
+          esac
+          echo "tags=${tags}" >> "$GITHUB_OUTPUT"
+
   build:
+    needs: meta
+    if: needs.meta.outputs.tags != ''
     strategy:
       fail-fast: false
       matrix:
@@ -47,13 +62,16 @@ jobs:
           push: true
           vars: |
             NAV_THRESHOLD=${{ vars.NAV_THRESHOLD }}
-            IMAGE_TAG=${{ env.IMAGE_TAG }}-${{ matrix.arch }}
+            IMAGE_TAG=${{ github.sha }}-${{ matrix.arch }}
             CACHE_SUFFIX=-${{ matrix.arch }}
           set: |
             *.platform=${{ matrix.platform }}
 
   merge:
-    needs: build
+    needs:
+      - meta
+      - build
+    if: needs.meta.outputs.tags != ''
     runs-on: ubuntu-latest
     steps:
       - name: Set up Docker Buildx
@@ -69,10 +87,13 @@ jobs:
       - name: Create multi-architecture manifests
         env:
           REGISTRY: ghcr.io/logos-gospel-web
+          TAGS: ${{ needs.meta.outputs.tags }}
         run: |
-          for image in server main cron; do
-            docker buildx imagetools create \
-              -t "${REGISTRY}/lgweb-${image}:${IMAGE_TAG}" \
-              "${REGISTRY}/lgweb-${image}:${IMAGE_TAG}-amd64" \
-              "${REGISTRY}/lgweb-${image}:${IMAGE_TAG}-arm64"
+          for tag in ${TAGS}; do
+            for image in server main cron; do
+              docker buildx imagetools create \
+                -t "${REGISTRY}/lgweb-${image}:${tag}" \
+                "${REGISTRY}/lgweb-${image}:${{ github.sha }}-amd64" \
+                "${REGISTRY}/lgweb-${image}:${{ github.sha }}-arm64"
+            done
           done
