@@ -10,9 +10,22 @@ permissions:
   contents: read
   packages: write
 
+env:
+  IMAGE_TAG: latest
+
 jobs:
   build:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux/amd64
+            arch: amd64
+            runner: ubuntu-latest
+          - platform: linux/arm64
+            arch: arm64
+            runner: ubuntu-26.04-arm
+    runs-on: ${{ matrix.runner }}
     steps:
       - name: Checkout current branch
         uses: actions/checkout@v7
@@ -27,10 +40,39 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Build and push images
+      - name: Build and push ${{ matrix.arch }} images
         uses: docker/bake-action@v7
         with:
           files: ./infrastructure/production/docker-bake.hcl
           push: true
           vars: |
             NAV_THRESHOLD=${{ vars.NAV_THRESHOLD }}
+            IMAGE_TAG=${{ env.IMAGE_TAG }}-${{ matrix.arch }}
+            CACHE_SUFFIX=-${{ matrix.arch }}
+          set: |
+            *.platform=${{ matrix.platform }}
+
+  merge:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Create multi-architecture manifests
+        env:
+          REGISTRY: ghcr.io/logos-gospel-web
+        run: |
+          for image in server main cron; do
+            docker buildx imagetools create \
+              -t "${REGISTRY}/lgweb-${image}:${IMAGE_TAG}" \
+              "${REGISTRY}/lgweb-${image}:${IMAGE_TAG}-amd64" \
+              "${REGISTRY}/lgweb-${image}:${IMAGE_TAG}-arm64"
+          done
