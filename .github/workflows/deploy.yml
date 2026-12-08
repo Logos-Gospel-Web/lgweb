@@ -10,6 +10,7 @@ permissions:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    environment: ${{ github.ref_name == 'master' && 'production' || 'edge' }}
     steps:
       - name: Checkout current branch
         uses: actions/checkout@v7
@@ -59,9 +60,8 @@ jobs:
           NAV_THRESHOLD: "${{ vars.NAV_THRESHOLD }}"
           MAXMIND_LICENSE: "${{ secrets.MAXMIND_LICENSE }}"
           MEILI_MASTER_KEY: "${{ secrets.MEILI_MASTER_KEY }}"
-          IMAGE_TAG: latest
           COMPOSE_PROJECT_NAME: lgweb
-          COMPOSE_FILE: ./infrastructure/production/docker-compose.yml
+          COMPOSE_FILE: ${{ github.ref_name == 'master' && './infrastructure/production/docker-compose.yml' || './infrastructure/edge/docker-compose.yml' }}
 
       - name: Cleanup
         shell: sh
