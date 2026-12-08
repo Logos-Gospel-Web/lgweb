@@ -80,6 +80,7 @@ services:
             <<: *app-env
             INTERNAL_HOSTS: cron
             MAIN_URL: main:8000
+            DRY_RUN: "1"
         deploy:
             resources:
                 limits:
