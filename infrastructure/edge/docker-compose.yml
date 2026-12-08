@@ -16,7 +16,7 @@ x-app-env: &app-env
     S3_BACKUP_BUCKET_NAME:
     S3_CUSTOM_DOMAIN:
     HEAD_INJECT:
-    GOATCOUNTER_HOSTNAME: :8002
+    GOATCOUNTER_HOSTNAME:
     MEILI_URL: http://meilisearch:7700
     MEILI_MASTER_KEY:
 
