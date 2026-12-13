@@ -5,31 +5,13 @@ on:
     branches:
       - master
       - develop
-  workflow_dispatch:
 
 permissions:
   contents: read
   packages: write
 
 jobs:
-  meta:
-    runs-on: ubuntu-latest
-    outputs:
-      tags: ${{ steps.meta.outputs.tags }}
-    steps:
-      - name: Determine image tags
-        id: meta
-        run: |
-          case "${GITHUB_REF}" in
-            refs/heads/master)  tags="latest stable" ;;
-            refs/heads/develop) tags="edge" ;;
-            *)                  tags="" ;;
-          esac
-          echo "tags=${tags}" >> "$GITHUB_OUTPUT"
-
   build:
-    needs: meta
-    if: needs.meta.outputs.tags != ''
     strategy:
       fail-fast: false
       matrix:
@@ -69,9 +51,7 @@ jobs:
 
   merge:
     needs:
-      - meta
       - build
-    if: needs.meta.outputs.tags != ''
     runs-on: ubuntu-latest
     steps:
       - name: Set up Docker Buildx
@@ -87,9 +67,13 @@ jobs:
       - name: Create multi-architecture manifests
         env:
           REGISTRY: ghcr.io/logos-gospel-web
-          TAGS: ${{ needs.meta.outputs.tags }}
         run: |
-          for tag in ${TAGS}; do
+          case "${GITHUB_REF}" in
+            refs/heads/master)  tags="latest stable" ;;
+            refs/heads/develop) tags="edge" ;;
+            *)                  tags="" ;;
+          esac
+          for tag in ${tags}; do
             for image in server main cron; do
               docker buildx imagetools create \
                 -t "${REGISTRY}/lgweb-${image}:${tag}" \
