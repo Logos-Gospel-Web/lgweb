@@ -2,33 +2,7 @@ import { listen } from './events'
 import { getQRCode } from './qrcode'
 import { createRangeSlider } from './rangeslider'
 
-function registerFullscreenButton() {
-    listen(
-        document.querySelector<HTMLElement>('.toolbar--fullscreen')!,
-        'click',
-        () => {
-            if (document.body.classList.contains('fullscreen')) {
-                document.body.classList.remove('fullscreen')
-                if (document.exitFullscreen) {
-                    document.exitFullscreen()
-                }
-            } else {
-                document.body.classList.add('fullscreen')
-                if (document.documentElement.requestFullscreen) {
-                    document.documentElement.requestFullscreen()
-                }
-            }
-        },
-    )
-    listen(document.documentElement, 'fullscreenchange', () => {
-        if (document.fullscreenElement) {
-            document.body.classList.add('fullscreen')
-        } else {
-            document.body.classList.remove('fullscreen')
-        }
-    })
-}
-
+const toolbarLocalStorageKey = 'toolbar'
 const fontSizeLocalStorageKey = 'fontsize'
 
 function getInitialFontSize() {
@@ -47,7 +21,11 @@ function storeFontSize(val: number) {
     }
 }
 
-function registerFontsizeButton() {
+function registerFontsizeButton(toolbar: HTMLElement) {
+    const button = document.createElement('div')
+    button.className = 'icon toolbar__fontsize'
+    toolbar.insertBefore(button, toolbar.firstChild)
+
     const initialValue = getInitialFontSize()
     const main = document.querySelector<HTMLElement>('.main')!
     const slider = createRangeSlider({
@@ -62,91 +40,99 @@ function registerFontsizeButton() {
 
     const popup = document.querySelector<HTMLElement>('.fontsize')!
 
-    document
-        .querySelector<HTMLElement>('.fontsize__slider')!
-        .appendChild(slider.element)
+    const editor = document.createElement('div')
+    editor.className = 'fontsize__editor'
+    popup.appendChild(editor)
 
-    listen(
-        document.querySelector<HTMLElement>('.fontsize__button--plus')!,
-        'click',
-        () => {
-            slider.val(slider.val() + 10)
-        },
-    )
+    const minus = document.createElement('div')
+    minus.className = 'icon fontsize__button fontsize__button--minus'
+    editor.appendChild(minus)
 
-    listen(
-        document.querySelector<HTMLElement>('.fontsize__button--minus')!,
-        'click',
-        () => {
-            slider.val(slider.val() - 10)
-        },
-    )
+    const sliderContainer = document.createElement('div')
+    sliderContainer.className = 'fontsize__slider'
+    sliderContainer.appendChild(slider.element)
+    editor.appendChild(sliderContainer)
 
-    listen(
-        document.querySelector<HTMLElement>('.toolbar--fontsize')!,
-        'click',
-        () => {
-            popup.classList.toggle('fontsize--hidden')
-        },
-    )
+    const plus = document.createElement('div')
+    plus.className = 'icon fontsize__button fontsize__button--plus'
+    editor.appendChild(plus)
+
+    listen(plus, 'click', () => {
+        slider.val(slider.val() + 10)
+    })
+
+    listen(minus, 'click', () => {
+        slider.val(slider.val() - 10)
+    })
+
+    listen(button, 'click', () => {
+        popup.classList.toggle('fontsize--hidden')
+    })
 }
 
-function registerQrcodeButton() {
-    const container = document.querySelector<HTMLElement>('.qrcode')!
-    const popup = document.querySelector<HTMLElement>('.qrcode__container')!
-    listen(
-        document.querySelector<HTMLElement>('.toolbar--qrcode')!,
-        'click',
-        () => {
-            if (popup.childNodes.length === 1) {
-                const qrcode = getQRCode(location.href)
-                popup.appendChild(qrcode)
-            }
-            const qrcodeSize =
-                Math.max(
-                    100,
-                    Math.min(500, window.innerWidth, window.innerHeight) - 100,
-                ) + 'px'
-            popup.style.width = qrcodeSize
-            popup.style.height = qrcodeSize
-            container.classList.remove('qrcode--hidden')
-        },
-    )
-    listen(
-        document.querySelector<HTMLElement>('.qrcode__close')!,
-        'click',
-        () => {
-            container.classList.add('qrcode--hidden')
-        },
-    )
+function registerQrcodeButton(toolbar: HTMLElement) {
+    const button = document.createElement('div')
+    button.className = 'icon toolbar__qrcode'
+    toolbar.insertBefore(button, toolbar.firstChild)
+
+    const container = document.createElement('div')
+    container.className = 'qrcode qrcode--hidden'
+    document.getElementById('app')!.appendChild(container)
+
+    const popup = document.createElement('div')
+    popup.className = 'qrcode__container'
+    container.appendChild(popup)
+
+    const close = document.createElement('div')
+    close.className = 'icon qrcode__close'
+    popup.appendChild(close)
+
+    listen(button, 'click', () => {
+        if (popup.childNodes.length === 1) {
+            const qrcode = getQRCode(location.href)
+            popup.appendChild(qrcode)
+        }
+        const qrcodeSize =
+            Math.max(
+                100,
+                Math.min(500, window.innerWidth, window.innerHeight) - 100,
+            ) + 'px'
+        popup.style.width = qrcodeSize
+        popup.style.height = qrcodeSize
+        container.classList.remove('qrcode--hidden')
+    })
+
+    listen(close, 'click', () => {
+        container.classList.add('qrcode--hidden')
+    })
 }
 
-function registerShareButton() {
-    listen(
-        document.querySelector<HTMLElement>('.toolbar--share')!,
-        'click',
-        () => {
-            if (window.navigator && typeof navigator.share === 'function') {
-                navigator.share({
-                    url: location.href,
-                    title: document.title,
-                })
-            }
-        },
-    )
+function registerShareButton(toolbar: HTMLElement) {
+    const button = document.createElement('div')
+    button.className = 'icon toolbar__share'
+    toolbar.insertBefore(button, toolbar.firstChild)
+
+    listen(button, 'click', () => {
+        if (window.navigator && typeof navigator.share === 'function') {
+            navigator.share({
+                url: location.href,
+                title: document.title,
+            })
+        }
+    })
 }
 
-function registerSearchButton() {
+function registerSearchButton(toolbar: HTMLElement) {
+    const button = document.createElement('div')
+    button.className = 'icon toolbar__search'
+    toolbar.appendChild(button)
+
     const container = document.querySelector<HTMLElement>('.search-bar')!
     const input = container.querySelector<HTMLInputElement>('.search__input')!
-    listen(
-        document.querySelector<HTMLElement>('.toolbar--search')!,
-        'click',
-        () => {
-            container.classList.remove('search-bar--hidden')
-            input.focus()
-        },
-    )
+    listen(button, 'click', () => {
+        container.classList.remove('search-bar--hidden')
+        input.focus()
+    })
     listen(container, 'click', (ev) => {
         if (ev.target === ev.currentTarget) {
             container.classList.add('search-bar--hidden')
@@ -161,8 +147,34 @@ function registerSearchButton() {
     )
 }
 
-registerFullscreenButton()
-registerFontsizeButton()
-registerQrcodeButton()
-registerShareButton()
-registerSearchButton()
+let toggleState = false
+
+function registerToggleButton(toolbar: HTMLElement) {
+    const button = document.createElement('div')
+    button.className = 'icon toolbar__toggle'
+    toolbar.insertBefore(button, toolbar.firstChild)
+
+    listen(button, 'click', () => {
+        toolbar.classList.toggle('toolbar--expanded')
+        toggleState = !toggleState
+        localStorage.setItem(toolbarLocalStorageKey, toggleState ? '1' : '0')
+    })
+}
+
+function registerToolbar() {
+    const toolbar = document.querySelector('.toolbar') as HTMLElement
+
+    toggleState = localStorage.getItem(toolbarLocalStorageKey) !== '0'
+    if (toggleState) {
+        toolbar.classList.add('toolbar--expanded')
+    }
+    toolbar.style.display = 'block'
+
+    registerSearchButton(toolbar)
+    registerQrcodeButton(toolbar)
+    registerShareButton(toolbar)
+    registerFontsizeButton(toolbar)
+    registerToggleButton(toolbar)
+}
+
+registerToolbar()

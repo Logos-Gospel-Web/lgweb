@@ -1,0 +1,18 @@
+@use "../link";
+@use "../variables" as *;
+
+.attachment {
+    color: color("link");
+    display: inline-block;
+    padding: .15em .5em;
+    border-radius: .4em;
+    background-color: #eff4fa;
+    border: .1em solid #bdd0e1;
+    text-decoration: none;
+    white-space: nowrap;
+
+    &:hover {
+        background-color: #d7e9f7;
+        border-color: #7ca2c6;
+    }
+}

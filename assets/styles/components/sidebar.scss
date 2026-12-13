@@ -1,4 +1,6 @@
 @use "../icons";
+@use "../link";
+@use "../variables" as *;
 
 .sidebar {
     display: none;
@@ -26,9 +28,6 @@
             padding-right: 24px;
         }
     }
-    .blog-sidebar__content {
-        display: none;
-    }
 }
 
 
@@ -47,51 +46,31 @@
     }
 }
 
-.sidebar__content,
-.blog-sidebar__content {
+.sidebar__content {
     width: inherit;
-    background-color: white;
-    border: 1px solid #e0e0e0;
-    padding: 8px;
-}
-
-.blog-sidebar__content {
-    margin-bottom: 20px;
+    border-left: 2px solid color("primary");
 }
 
 .sidebar__header {
     display: table;
-    margin-bottom: 8px;
+    padding: .2em 1em .5em;
 }
 
 .sidebar__title {
     display: table-cell;
     width: 100%;
-    font-size: 1.1em;
+    font-size: 1.3em;
     font-weight: 700;
 }
 
-.sidebar__close {
-    @include icons.icon-close;
-    display: table-cell;
-    text-align: center;
-    vertical-align: middle;
-    padding: 0 4px;
-    font-size: 20px;
-    cursor: pointer;
-
-    &:hover {
-        color: #2ebcfc;
-    }
-}
-
 .sidebar__item {
-    padding: 0.5em;
-    &+& {
-        border-top: 1px solid rgba(0, 0, 0, 0.1);
-    }
+    display: block;
+    padding: .5em 1em;
+    @extend .link--hover;
 }
 
 .sidebar__item--active {
     font-weight: bold;
+    background-color: color("primary-light");
+    border-radius: 0 99px 99px 0;
 }

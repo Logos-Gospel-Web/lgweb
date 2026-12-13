@@ -273,13 +273,11 @@ class Message:
     def __str__(self):
         return print_multilingual(self, 'title')
 
+    def display_prefix(self, lang):
+        return self.prefix[lang] or str(self.position + 1).zfill(2)
+
     def full_title(self, lang):
-        prefix = self.prefix[lang]
-        title = ' ' + self.title[lang]
-        if prefix:
-            return prefix + title
-        else:
-            return str(self.position + 1).zfill(2) + title
+        return self.display_prefix(lang) + ' ' + self.title[lang]
 
     def is_new(self, now):
         return self.publish is not None and now.year == self.publish.year and now.month == self.publish.month

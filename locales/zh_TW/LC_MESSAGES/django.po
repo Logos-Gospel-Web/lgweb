@@ -19,27 +19,14 @@ msgstr "歡迎轉載，但須註明出處及鏈接 (URL) 並保持信息完整�
 msgid "鏈接："
 msgstr "鏈接："
 
-#, python-format
-msgid "%(year)s年%(month)s月"
-msgstr "%(year)s年%(month)s月"
-
-msgid "(深入瞭解...)"
-msgstr "(深入瞭解...)"
+msgid "聖道福音網"
+msgstr "聖道福音網"
 
 msgid "聯絡我們"
 msgstr "聯絡我們"
 
-msgid "聖道福音網"
-msgstr "聖道福音網"
-
 msgid "Switch Language"
 msgstr "简体版"
-
-msgid "最新信息"
-msgstr "最新信息"
-
-msgid "信息推介"
-msgstr "信息推介"
 
 msgid "請輸入關鍵字"
 msgstr "請輸入關鍵字"
@@ -50,20 +37,15 @@ msgstr "简"
 msgid "字體大小"
 msgstr "字體大小"
 
-msgid "下載 MP3"
-msgstr "下載 MP3"
-
-msgid "不設錄音"
-msgstr "不設錄音"
-
-msgid "下載 DOC"
-msgstr "下載 DOC"
-
-msgid "不設文字檔"
-msgstr "不設文字檔"
-
 msgid "返回主頁"
 msgstr "返回主頁"
+
+#, python-format
+msgid "%(year)s年%(month)s月"
+msgstr "%(year)s年%(month)s月"
+
+msgid "(深入瞭解...)"
+msgstr "(深入瞭解...)"
 
 msgid "若有任何意見或問題，歡迎您反饋給我們。您可以選擇發送電郵至"
 msgstr "若有任何意見或問題，歡迎您反饋給我們。您可以選擇發送電郵至"
@@ -89,6 +71,12 @@ msgstr "網絡異常，請重新加載"
 msgid "頁面不存在"
 msgstr "頁面不存在"
 
+msgid "最新信息"
+msgstr "最新信息"
+
+msgid "信息推介"
+msgstr "信息推介"
+
 msgid "下載錄音"
 msgstr "下載錄音"
 
@@ -102,17 +90,23 @@ msgstr "共%(total)s項結果，現正顯示第%(start_index)s至%(end_index)s�
 msgid "找不到相關信息"
 msgstr "找不到相關信息"
 
+msgid "錄音"
+msgstr "錄音"
+
+msgid "不設錄音"
+msgstr "不設錄音"
+
+msgid "文字檔"
+msgstr "文字檔"
+
+msgid "不設文字檔"
+msgstr "不設文字檔"
+
 msgid "網上閱讀/收聽"
 msgstr "網上閱讀/收聽"
 
 msgid "網上閱讀"
 msgstr "網上閱讀"
-
-msgid "錄音下載"
-msgstr "錄音下載"
-
-msgid "文字檔下載"
-msgstr "文字檔下載"
 
 msgid "請輸入您的姓名"
 msgstr "請輸入您的姓名"

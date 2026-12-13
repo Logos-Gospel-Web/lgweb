@@ -1,6 +1,7 @@
 @use "./reset";
 @use "./base";
 @use "./components/richtext";
+@use "./components/attachment";
 @use "./components/audioplayer";
 @use "./components/author";
 @use "./components/banner";
@@ -17,3 +18,4 @@
 @use "./pages/message";
 @use "./pages/search";
 @use "./pages/topic";
+@use "./pages/blog";

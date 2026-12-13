@@ -1,0 +1,51 @@
+@use '../link';
+@use '../icons';
+@use '../variables' as *;
+
+.title--blog {
+    margin-bottom: 20px;
+}
+
+.blog {
+    padding: 12px;
+    background: #fff;
+    border: 1px solid #e0e1e1;
+    border-radius: 12px;
+    box-shadow: shadow(1);
+    & + & {
+        margin-top: 20px;
+    }
+}
+
+.blog__title {
+    font-size: 1.5em;
+    font-weight: 700;
+}
+
+.blog__author {
+    text-align: right;
+}
+
+.blog__further {
+    text-align: right;
+}
+
+.blog__nav {
+    background-color: white;
+    border: 1px solid #e0e0e0;
+    padding: 8px;
+    margin-bottom: 20px;
+    box-shadow: shadow(1);
+    border-radius: 12px;
+
+    @media screen and (min-width: 960px) {
+        display: none;
+    }
+}
+
+.blog__nav__item {
+    padding: 0.5em;
+    &+& {
+        border-top: 1px solid rgba(0, 0, 0, 0.1);
+    }
+}

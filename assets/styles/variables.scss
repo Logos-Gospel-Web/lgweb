@@ -1,2 +1,42 @@
-$font-family-tc: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang TC", "Microsoft JhengHei", sans-serif;
-$font-family-sc: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+@use "sass:map";
+
+$-palette: (
+  "white": #fff,
+  "primary": #774a85,
+  "primary-light": #ded0ea,
+  "secondary": #e78f14,
+  "link": #1732cc,
+  "link-hover": #3a92f7,
+  "link-dark-text": #8fc0eb,
+  "link-dark-bg": #243549,
+  "secondary-bg": #fcf9ed,
+  "gray": #f4f4f4,
+  "highlight": #24735e,
+  "highlight-light": #2dad8b,
+  "highlight-bg": #a9c8b6,
+);
+
+@function color($name) {
+  @return map.get($-palette, $name);
+}
+
+$-font-family: (
+  "tc": (-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang TC", "Microsoft JhengHei", sans-serif),
+  "sc": (-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif),
+);
+
+@function font-family($lang) {
+  @return map.get($-font-family, $lang);
+}
+
+$-shadow: (
+  1: (0px 1px 2px 0px rgba(0, 0, 0, 0.3), 0px 1px 3px 1px rgba(0, 0, 0, 0.15)),
+  2: (0px 1px 2px 0px rgba(0, 0, 0, 0.3), 0px 2px 6px 2px rgba(0, 0, 0, 0.15)),
+  3: (0px 1px 3px 0px rgba(0, 0, 0, 0.3), 0px 4px 8px 3px rgba(0, 0, 0, 0.15)),
+  4: (0px 2px 3px 0px rgba(0, 0, 0, 0.3), 0px 6px 10px 4px rgba(0, 0, 0, 0.15)),
+  5: (0px 4px 4px 0px rgba(0, 0, 0, 0.3), 0px 8px 12px 6px rgba(0, 0, 0, 0.15)),
+);
+
+@function shadow($level) {
+  @return map.get($-shadow, $level);
+}

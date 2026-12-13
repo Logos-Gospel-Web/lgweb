@@ -1,75 +1,102 @@
 @use "../icons";
 @use "../link";
+@use "../variables" as *;
 
 .toolbar {
+    display: none;
     position: fixed;
-    bottom: 4px;
-    width: 36px;
-    height: 36px;
+    bottom: 8px;
+    right: 8px;
+    height: 48px;
     text-align: center;
-    font-size: 16px;
-    line-height: 36px;
-    border-radius: 100%;
-    color: #fff;
-    background-color: rgba(0, 0, 0, .8);
-    cursor: pointer;
+    font-size: 24px;
+    padding: 0 4px;
+    border-radius: 24px;
+    color: color("primary");
+    background-color: color("white");
+    box-shadow: shadow(3);
+    max-width: 48px;
+    direction: rtl;
+    white-space: nowrap;
+    overflow: hidden;
+    transition: all .2s ease-in-out;
+    user-select: none;
 
-    .fullscreen & {
-        position: absolute;
+    > * {
+        display: inline-block;
+        width: 40px;
+        cursor: pointer;
+        vertical-align: top;
+
+        &::before {
+            display: block;
+        }
     }
 }
 
-.toolbar--language {
-    left: 4px;
-    @extend .link--hidden;
+.toolbar__toggle {
+    font-size: 28px;
+    padding: 22.5px 0;
+    @include icons.icon-angle-right;
+
+    &::before {
+        padding-bottom: 3px;
+        transform: rotate(180deg);
+        transition: all .2s ease-in-out;
+    }
 }
 
-.toolbar--fontsize {
-    left: 44px;
-    @include icons.icon-font-size;
+.toolbar--expanded {
+    max-width: 288px;
+
+    .toolbar__toggle {
+        &::before {
+            transform: rotate(0deg);
+        }
+    }
 }
 
-.toolbar--search {
-    left: 84px;
+.toolbar__search {
     @include icons.icon-search;
+    padding: 23px 0 25px;
 }
 
-.toolbar--edit {
-    right: 124px;
+.toolbar__edit {
     @extend .link--hidden;
+    padding: 5px 0 7px;
 }
 
-.toolbar--qrcode {
-    right: 84px;
+.toolbar__qrcode {
     @include icons.icon-qrcode;
+    padding: 24px 0;
 }
 
-.toolbar--share {
-    right: 44px;
+.toolbar__share {
     @include icons.icon-share;
+    padding: 24px 0;
 }
 
-.toolbar--fullscreen {
-    right: 4px;
-    @include icons.icon-enlarge;
-    .fullscreen & {
-        position: fixed;
-        @include icons.icon-shrink;
-    }
+.toolbar__language {
+    @extend .link--hidden;
+    padding: 4px 0 8px;
+}
+
+.toolbar__fontsize {
+    @include icons.icon-font-size;
+    padding: 23px 0 25px;
 }
 
 .fontsize {
-    color: #fff;
+    background-color: color("gray");
     text-align: center;
     position: fixed;
-    border: 1px solid #999;
-    width: 194px;
-    height: 62px;
-    bottom: 48px;
-    left: 20px;
-    background-color: #000;
+    width: 196px;
+    height: 64px;
+    bottom: 64px;
+    right: 20px;
     border-radius: 4px;
     user-select: none;
+    box-shadow: shadow(2);
 }
 
 .fontsize--hidden {
@@ -103,8 +130,9 @@
         height: 20px;
         right: -10px;
         top: -5px;
-        background-color: #fff;
+        background-color: color("primary");
         border-radius: 100%;
+        box-shadow: shadow(2);
     }
 }
 
@@ -115,6 +143,7 @@
     height: 28px;
     line-height: 28px;
     cursor: pointer;
+    color: color("primary")
 }
 
 .fontsize__button--plus {

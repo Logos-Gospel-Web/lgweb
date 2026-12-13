@@ -9,7 +9,8 @@
 {% with audio=child|audio_dl document=child|document_dl %}
 <tr>
     <td>
-        <a href="{{ child|page_link:topic.slug }}{{ url_suffix }}">{{ child|full_title:language }}</a>
+        <span>{{ child|display_prefix:language }} </span>
+        <a class="topic__msg" href="{{ child|page_link:topic.slug }}{{ url_suffix }}">{% localize child.title %}</a>
         {% if child|is_new:now %}
             <span class="topic__new">NEW</span>
         {% endif %}
@@ -20,7 +21,7 @@
     {% if has_audio %}
         {% if audio %}
             <td>
-                <a href="{{ audio }}" target="_blank" download>{% translate '下載 MP3' %}</a>
+                <a class="attachment" href="{{ audio }}" target="_blank" download><span class="icon topic__dl__icon"></span>{% translate '錄音' %}</a>
             </td>
         {% else %}
             <td>{% translate '不設錄音' %}</td>
@@ -28,7 +29,7 @@
     {% endif %}
     {% if document %}
         <td>
-            <a href="{{ document }}" target="_blank" download>{% translate '下載 DOC' %}</a>
+            <a class="attachment" href="{{ document }}" target="_blank" download><span class="icon topic__dl__icon"></span>{% translate '文字檔' %}</a>
         </td>
     {% else %}
         <td>{% translate '不設文字檔' %}</td>
@@ -65,9 +66,9 @@
                         <td>{{ author_label }}</td>
                     {% endif %}
                     {% if has_audio %}
-                        <td>{% translate '錄音下載' %}</td>
+                        <td>{% translate '錄音' %}</td>
                     {% endif %}
-                    <td>{% translate '文字檔下載' %}</td>
+                    <td>{% translate '文字檔' %}</td>
                 </tr>
             </thead>
             <tbody>

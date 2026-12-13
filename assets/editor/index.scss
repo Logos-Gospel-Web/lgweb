@@ -1,6 +1,6 @@
 $contentName: 'lgweb-richtext-content';
 
-@use "../styles/variables.scss";
+@use "../styles/variables.scss" as *;
 @use "./reset" with ( $name: $contentName );
 @use "../styles/components/richtext" with ( $name: $contentName );
 @use "./components/tiptap-ui-primitive/dropdown-menu/dropdown-menu";
@@ -23,11 +23,11 @@ div.#{$contentName} {
     }
 
     &.tc {
-        font-family: variables.$font-family-tc;
+        font-family: font-family("tc");
     }
 
     &.sc {
-        font-family: variables.$font-family-sc;
+        font-family: font-family("sc");
     }
 }
 

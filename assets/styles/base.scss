@@ -1,11 +1,11 @@
-@use "./variables";
+@use "./variables" as *;
 
 body:lang(zh-hant) {
-    font-family: variables.$font-family-tc;
+    font-family: font-family("tc");
 }
 
 body:lang(zh-hans) {
-    font-family: variables.$font-family-sc;
+    font-family: font-family("sc");
 }
 
 #app {
