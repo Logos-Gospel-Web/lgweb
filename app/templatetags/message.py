@@ -9,6 +9,10 @@ def is_new(message, now):
     return message.is_new(now)
 
 @register.filter
+def display_prefix(message, lang):
+    return message.display_prefix(lang)
+
+@register.filter
 def full_title(message, lang):
     return message.full_title(lang)
 

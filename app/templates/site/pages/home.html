@@ -17,34 +17,32 @@
 {% endpartialdef %}
 
 {% partialdef latest_row %}
-<tr>
-    <td class="latest__date">
-        <span class="latest__month">{{ msg.publish|date:'M' }}</span>
-        <span class="latest__year">{{ msg.publish|date:'Y' }}</span>
-    </td>
-    <td class="latest__page">
+<a class="latest__row" href="{{ msg|page_link }}{{ url_suffix }}">
+    <div class="latest__date">
+        <span class="latest__date__part">{{ msg.publish|date:'Y' }}<span class="latest__date__label">年</span></span>
+        <span class="latest__date__part">{{ msg.publish|date:'n' }}月</span>
+    </div>
+    <div class="latest__divider"></div>
+    <div class="latest__page">
         <div class="latest__page__inner">
-            <div class="latest__title latest__item">
-                <a class="link--hover" href="{{ msg|page_link }}{{ url_suffix }}">{% localize msg.title %}</a>
-            </div>
-            <div class="latest__parent latest__item">
-                <a class="link--hover" href="{{ msg.parent|page_link }}{{ url_suffix }}">{% localize msg.parent.title %}</a>
-            </div>
+            <div class="latest__title">{% localize msg.title %}</div>
+            <div class="latest__parent">{% localize msg.parent.title %}</div>
         </div>
-    </td>
-</tr>
+    </div>
+    <div class="icon latest__arrow"></div>
+</a>
 {% endpartialdef %}
 
 {% partialdef latest %}
 {% if latest_messages %}
 <h2 class="home__title">{% translate '最新信息' %}</h2>
-<table class="latest">
-    <tbody>
+<div class="latest">
+    <div class="latest__table">
         {% for msg in latest_messages %}
             {% partial latest_row %}
         {% endfor %}
-    </tbody>
-</table>
+    </div>
+</div>
 {% endif %}
 {% endpartialdef %}
 

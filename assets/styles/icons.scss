@@ -1,6 +1,6 @@
 @font-face {
     font-family: 'icon';
-    src: url(./assets/icons.woff) format('woff');
+    src: url(./assets/icon.woff) format('woff');
     font-weight: normal;
     font-style: normal;
     font-display: block;
@@ -108,5 +108,15 @@
 @mixin icon-search {
     &::before {
         content: "\f002";
+    }
+}
+@mixin icon-angle-right {
+    &::before {
+        content: "\f105";
+    }
+}
+@mixin icon-download {
+    &::before {
+        content: "\e900";
     }
 }

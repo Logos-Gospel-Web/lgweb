@@ -1,4 +1,6 @@
 @use '../link';
+@use '../icons';
+@use '../variables' as *;
 
 .topic {
     border-spacing: 0;
@@ -7,31 +9,41 @@
     border: none;
     text-align: center;
 
-    & a {
-        @extend .link--hover;
-    }
-
     & td {
-        padding: 0.5em;
+        padding: .25em .5em;
+
+        &:first-child {
+            padding: .5em;
+        }
     }
 
     & > thead {
-        background-color: #c9f8a9;
+        background-color: color("highlight-bg");
         font-weight: 700;
     }
+
     & > tbody > tr {
         &:nth-child(odd) {
-            background-color: #ffffff;
+            background-color: color("white");
         }
 
         &:nth-child(even) {
-            background-color: #f9f9f9;
+            background-color: color("gray");
         }
 
         & > td:first-child {
             text-align: left;
         }
     }
+}
+
+.topic__msg {
+    @extend .link;
+}
+
+.topic__dl__icon {
+    @include icons.icon-download;
+    padding-right: .1em;
 }
 
 .topic__new {
@@ -58,31 +70,4 @@
     75% {
         transform: rotate(-3deg) translateY(1px);
     }
-}
-
-.title--blog {
-    margin-bottom: 20px;
-}
-
-.blog {
-    padding: 12px;
-    background: #fff;
-    border: 1px solid #e0e1e1;
-    border-radius: 4px;
-    & + & {
-        margin-top: 20px;
-    }
-}
-
-.blog__title {
-    font-size: 18px;
-    font-weight: 700;
-}
-
-.blog__author {
-    text-align: right;
-}
-
-.blog__further {
-    text-align: right;
 }

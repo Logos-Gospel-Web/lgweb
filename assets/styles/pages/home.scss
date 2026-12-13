@@ -1,5 +1,7 @@
 @use '../link';
+@use "../icons";
 @use "../mixins";
+@use "../variables" as *;
 
 .slideshow {
     white-space: nowrap;
@@ -19,54 +21,95 @@
 }
 
 .home__title {
-    color: #f69918;
+    color: color("secondary");
     padding: 24px 0.2em 12px 0.5em;
+    font-weight: 700;
     text-align: center;
     font-size: 32px;
-    letter-spacing: 0.3em;
     overflow-wrap: break-word;
 }
 
+$latest-border-radius: 12px;
+
 .latest {
-    width: 100%;
+    box-shadow: shadow(2);
+    border: 1px solid #ccc;
+    border-radius: $latest-border-radius;
 }
 
-.latest tr {
+.latest__table {
+    display: table;
+    width: 100%;
+    border-spacing: 0;
+}
+
+.latest__row {
+    @extend .link--hidden;
+    display: table-row;
+
     &:nth-child(odd) {
-        .latest__date {
-            background-color: #d587c3;
-            color: #eeeeee;
+        background-color: color("white");
+    }
+
+    &:nth-child(even) {
+        background-color: color("gray");
+    }
+
+    &+& > * {
+        border-top: 1px solid #ccc;
+    }
+
+    &:first-child {
+        & > *:first-child {
+            border-top-left-radius: $latest-border-radius;
         }
-        .latest__page {
-            background-color: #f8e2cd;
+        & > *:last-child {
+            border-top-right-radius: $latest-border-radius;
         }
     }
-    &:nth-child(even) {
-        .latest__date {
-            background-color: #b5efe8;
-            color: #333333;
+
+    &:last-child {
+        & > *:first-child {
+            border-bottom-left-radius: $latest-border-radius;
         }
-        .latest__page {
-            background-color: #fff8f0;
+        & > *:last-child {
+            border-bottom-right-radius: $latest-border-radius;
+        }
+    }
+
+    &:hover {
+        background-color: color("secondary-bg");
+
+        .latest__title {
+            color: color("link-hover");
+            text-decoration: underline;
+            text-underline-offset: .2em;
         }
     }
 }
 
 .latest__date {
-    padding: 6px 8px;
+    vertical-align: middle;
+    display: table-cell;
+    padding: 8px 12px;
     white-space: nowrap;
-    & span {
-        display: inline-block;
-    }
+    color: color("primary");
+    font-weight: 700;
+    text-align: center;
 }
 
-.latest__year {
-    padding-left: 4px;
+.latest__divider {
+    display: table-cell;
+    min-width: 2px;
+    padding: 8px 0;
+    background-color: color("secondary");
+    background-clip: content-box;
 }
 
 .latest__page {
+    display: table-cell;
     width: 100%;
-    padding: 6px 16px;
+    padding: 8px 0 8px 12px;
 }
 
 .latest__page__inner {
@@ -74,27 +117,42 @@
     width: 100%;
 }
 
-.latest__item {
+.latest__title,
+.latest__parent {
     display: table-cell;
 }
 
 .latest__parent {
     text-align: right;
-    font-style: italic;
-    color: #999;
+    color: #666;
+}
+
+.latest__arrow {
+    display: table-cell;
+    @include icons.icon-angle-right;
+    vertical-align: middle;
+    padding: 0 12px;
+    font-size: 1.25em;
+    color: #666;
 }
 
 @media not screen and (min-width: 720px) {
-    .latest__date span {
+    .latest__date {
+        transform: scaleY(-1);
+    }
+
+    .latest__date__part {
+        transform: scaleY(-1);
         display: block;
         text-align: center;
     }
 
-    .latest__year {
-        padding-left: 0;
+    .latest__date__label {
+        display: none;
     }
 
-    .latest__item {
+    .latest__title,
+    .latest__parent {
         display: table-row;
     }
 
@@ -121,11 +179,16 @@
     display: table;
     width: 100%;
     padding: 12px;
-    background: #fff8e1;
-    background: linear-gradient(to bottom, #ffffff, #fff8e1);
+    box-shadow: shadow(2);
+    background-color: #ffffff;
+    border-radius: 12px;
+    transition: all .3s ease-in-out;
+
     @extend .link--hidden;
     @extend .inline-block-fix;
+
     &:hover {
+        background-color: color("secondary-bg");
         .promo__image {
             transform: scale(1.1);
             opacity: 0.7;
@@ -142,6 +205,7 @@
     padding-bottom: 100%;
     overflow: hidden;
     position: relative;
+    border-radius: 12px;
 }
 
 .promo__image {
@@ -156,12 +220,13 @@
 
 .promo__alt {
     position: absolute;
-    bottom: 0;
-    left: 0;
-    background: rgba(0, 0, 0, 0.7);
+    bottom: 4px;
+    left: 4px;
+    background-color: rgba(0, 0, 0, 0.7);
     color: #ffffff;
     text-shadow: 0 0 3px rgba(0, 0, 0, 0.3);
     padding: 4px 16px;
+    border-radius: 12px;
 }
 
 .promo__right {
@@ -172,7 +237,7 @@
 }
 
 .promo__title {
-    color: #f69918;
+    color: color("secondary");
     font-size: 1.1em;
 }
 

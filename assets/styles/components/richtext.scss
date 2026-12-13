@@ -1,4 +1,5 @@
 @use "../link";
+@use '../variables' as *;
 
 $name: 'richtext' !default;
 
@@ -17,7 +18,7 @@ $name: 'richtext' !default;
         text-align: center;
         letter-spacing: .2em;
         margin-left: .2em;
-        color: #339966;
+        color: color("highlight");
         font-weight: 700;
 
         &::after, &::before {
@@ -39,10 +40,11 @@ $name: 'richtext' !default;
     }
 
     h2 {
-        font-weight: 400;
-        text-decoration: underline;
-        margin-top: 2.5em;
-        font-size: 1em;
+        font-weight: 700;
+        margin-top: 2em;
+        font-size: 1.3em;
+        border-left: .15em solid color("primary");
+        padding-left: .4em;
     }
 
     img {

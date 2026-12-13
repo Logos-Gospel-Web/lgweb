@@ -1,6 +1,9 @@
+@use "./variables" as *;
+
 .link {
-    color: #0000ee;
+    color: color("link");
     text-decoration: underline;
+    text-underline-offset: .2em;
 }
 
 .link--hover,
@@ -12,7 +15,8 @@
 .link,
 .link--hover {
     &:hover {
-        color: #2ebcfc;
+        color: color("link-hover");
         text-decoration: underline;
+        text-underline-offset: .2em;
     }
 }
