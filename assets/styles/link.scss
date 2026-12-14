@@ -1,9 +1,15 @@
+@use 'sass:color';
 @use "./variables" as *;
 
-.link {
-    color: theme("link");
+@mixin link-style($color) {
+    color: $color;
     text-decoration: underline;
     text-underline-offset: .2em;
+    text-decoration-color: color.change($color, $alpha: 45%);
+}
+
+.link {
+    @include link-style(theme("link"));
 }
 
 .link--hover,
@@ -15,8 +21,6 @@
 .link,
 .link--hover {
     &:hover {
-        color: theme("link-hover");
-        text-decoration: underline;
-        text-underline-offset: .2em;
+        @include link-style(theme("link-hover"));
     }
 }
