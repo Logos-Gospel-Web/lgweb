@@ -50,3 +50,15 @@ def contact_form_recipients() -> list[str]:
 
 def contact_form_template_id() -> int:
     return int(_env('CONTACT_FORM_TEMPLATE_ID', '0'))
+
+
+def brevo_smtp_login() -> str:
+    return _env('BREVO_SMTP_LOGIN')
+
+
+def brevo_smtp_key() -> str:
+    return _env('BREVO_SMTP_KEY')
+
+
+def brevo_ping_target() -> str:
+    return _env('BREVO_PING_TARGET').strip()

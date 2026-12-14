@@ -15,13 +15,13 @@ from os import environ
 from ipware import get_client_ip
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
-BASE_DIR = Path(__file__).resolve().parent.parent
+BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
 LOCALE_PATHS = [environ.get('LOCALE_PATH') or BASE_DIR / 'locales']
 
 GRAPPELLI_ADMIN_TITLE = 'Logos Gospel Web'
 GRAPPELLI_CLEAN_INPUT_TYPES = False
-GRAPPELLI_INDEX_DASHBOARD = 'project.dashboard.CustomIndexDashboard'
+GRAPPELLI_INDEX_DASHBOARD = 'apps.admin_ui.dashboard.CustomIndexDashboard'
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/4.1/howto/deployment/checklist/
@@ -29,8 +29,7 @@ GRAPPELLI_INDEX_DASHBOARD = 'project.dashboard.CustomIndexDashboard'
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = environ.get('SECRET_KEY') or 'django-insecure-@e-x0)96^9l^&_)0j!cc0r#%o^4^2s%c%kq3vh0#!s3sznbsej'
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = environ.get('MODE') != 'production'
+DEBUG = False
 
 ALLOWED_HOSTS = list(set(filter(None, environ.get('ALLOWED_HOSTS', '').split(',') + environ.get('INTERNAL_HOSTS', '').split(','))))
 
