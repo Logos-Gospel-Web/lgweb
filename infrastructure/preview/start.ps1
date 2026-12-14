@@ -5,7 +5,7 @@ docker compose `
 docker compose `
     -p lgweb-preview `
     -f .\infrastructure\preview\docker-compose.yml `
-    run --rm --no-deps cron ./server/migrations
+    run --rm --no-deps cron ./deploy/migrations
 docker compose `
     -p lgweb-preview `
     -f .\infrastructure\preview\docker-compose.yml `
