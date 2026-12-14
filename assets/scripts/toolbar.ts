@@ -170,13 +170,7 @@ function insertEditLink(toolbar: HTMLElement, url: string) {
     link.className = 'toolbar__edit'
     link.href = url
     link.textContent = '✏️'
-
-    const language = toolbar.querySelector<HTMLElement>('.toolbar__language')
-    if (language) {
-        language.after(link)
-    } else {
-        toolbar.appendChild(link)
-    }
+    toolbar.appendChild(link)
 }
 
 function registerEditButton(toolbar: HTMLElement) {
@@ -184,25 +178,32 @@ function registerEditButton(toolbar: HTMLElement) {
         return
     }
 
-    fetch(`/adminapi/edit-url?path=${encodeURIComponent(location.pathname)}`, {
-        credentials: 'same-origin',
-    })
-        .then((response) => {
-            if (!response.ok) {
-                if (response.status === 401 || response.status === 403) {
-                    storeStaffState('0')
-                }
-                return null
-            }
+    const request = new XMLHttpRequest()
+    request.open(
+        'GET',
+        `/adminapi/edit-url?path=${encodeURIComponent(location.pathname)}`,
+    )
+    request.withCredentials = true
+    request.onreadystatechange = () => {
+        if (request.readyState !== 4) {
+            return
+        }
+        if (request.status >= 200 && request.status < 300) {
             storeStaffState('1')
-            return response.json()
-        })
-        .then((data) => {
+            let data: { url?: unknown }
+            try {
+                data = JSON.parse(request.responseText)
+            } catch (_) {
+                return
+            }
             if (data && typeof data.url === 'string') {
                 insertEditLink(toolbar, data.url)
             }
-        })
-        .catch(() => {})
+        } else if (request.status === 401 || request.status === 403) {
+            storeStaffState('0')
+        }
+    }
+    request.send()
 }
 
 let toggleState = false
