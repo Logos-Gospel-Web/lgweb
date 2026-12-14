@@ -2,11 +2,6 @@
 {% load page_link %}
 <div class="toolbar">
 <a class="toolbar__language" href="{{ request.path|switch_language }}{{ url_suffix }}">{% translate 'Language' %}</a>
-{% if user.is_staff %}
-{% if edit_url %}
-<a class="toolbar__edit" href="{{ edit_url }}">✏️</a>
-{% endif %}
-{% endif %}
 </div>
 <div class="fontsize fontsize--hidden">
     <div class="fontsize__title">{% translate '字體大小' %}</div>

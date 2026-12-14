@@ -147,6 +147,64 @@ function registerSearchButton(toolbar: HTMLElement) {
     )
 }
 
+const staffStorageKey = 'staff'
+
+function getStaffState(): string | null {
+    try {
+        return sessionStorage.getItem(staffStorageKey)
+    } catch (_) {
+        return null
+    }
+}
+
+function storeStaffState(state: '0' | '1') {
+    try {
+        sessionStorage.setItem(staffStorageKey, state)
+    } catch (_) {
+        return
+    }
+}
+
+function insertEditLink(toolbar: HTMLElement, url: string) {
+    const link = document.createElement('a')
+    link.className = 'toolbar__edit'
+    link.href = url
+    link.textContent = '✏️'
+
+    const language = toolbar.querySelector<HTMLElement>('.toolbar__language')
+    if (language) {
+        language.after(link)
+    } else {
+        toolbar.appendChild(link)
+    }
+}
+
+function registerEditButton(toolbar: HTMLElement) {
+    if (getStaffState() === '0') {
+        return
+    }
+
+    fetch(`/adminapi/edit-url?path=${encodeURIComponent(location.pathname)}`, {
+        credentials: 'same-origin',
+    })
+        .then((response) => {
+            if (!response.ok) {
+                if (response.status === 401 || response.status === 403) {
+                    storeStaffState('0')
+                }
+                return null
+            }
+            storeStaffState('1')
+            return response.json()
+        })
+        .then((data) => {
+            if (data && typeof data.url === 'string') {
+                insertEditLink(toolbar, data.url)
+            }
+        })
+        .catch(() => {})
+}
+
 let toggleState = false
 
 function registerToggleButton(toolbar: HTMLElement) {
@@ -175,6 +233,7 @@ function registerToolbar() {
     registerShareButton(toolbar)
     registerFontsizeButton(toolbar)
     registerToggleButton(toolbar)
+    registerEditButton(toolbar)
 }
 
 registerToolbar()
