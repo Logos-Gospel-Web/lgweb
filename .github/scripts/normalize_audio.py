@@ -21,7 +21,7 @@ MAX_OUTPUT_SAMPLE_RATE = 22050
 TARGET_BITRATE = 32000
 MAX_ACCEPTED_BITRATE = 38400
 MIN_BITRATE = 8000
-SUPPORTED_CONTENT_TYPES = {'.mp3': 'audio/mpeg'}
+EXTENSION_CONTENT_TYPES = {'.mp3': 'audio/mpeg'}
 VALID_SAMPLE_RATES = (8000, 11025, 12000, 16000, 22050, 24000, 32000, 44100, 48000)
 
 
@@ -32,7 +32,7 @@ def require_env(name):
     return value
 
 
-def create_client():
+def create_s3_client():
     return boto3.client(
         's3',
         endpoint_url=require_env('S3_ENDPOINT_URL'),
@@ -94,7 +94,7 @@ def list_audio(s3, bucket):
             yield key, int(item['Size'])
 
 
-def probe(path):
+def probe_audio(path):
     result = subprocess.run(
         [
             'ffprobe', '-v', 'error',
@@ -138,7 +138,7 @@ def probe(path):
     }
 
 
-def is_compliant(info):
+def meets_audio_targets(info):
     return (
         info['sample_rate'] > 0
         and 0 < info['channels'] <= 1
@@ -146,13 +146,13 @@ def is_compliant(info):
     )
 
 
-def choose_sample_rate(sample_rate):
+def target_sample_rate(sample_rate):
     cap = min(sample_rate or MAX_OUTPUT_SAMPLE_RATE, MAX_OUTPUT_SAMPLE_RATE)
     valid = [rate for rate in VALID_SAMPLE_RATES if rate <= cap]
     return max(valid) if valid else VALID_SAMPLE_RATES[0]
 
 
-def choose_bitrate(bitrate):
+def target_bitrate(bitrate):
     return max(MIN_BITRATE, min(bitrate or TARGET_BITRATE, TARGET_BITRATE))
 
 
@@ -160,9 +160,9 @@ def describe(info):
     return f"{info['sample_rate']} Hz, {info['bitrate'] / 1000:.1f} kbps, {info['channels']} channel(s), {info['codec']}"
 
 
-def compress(source, output, info):
-    sample_rate = choose_sample_rate(info['sample_rate'])
-    bitrate = choose_bitrate(info['bitrate'])
+def transcode_to_mono_mp3(source, output, info):
+    sample_rate = target_sample_rate(info['sample_rate'])
+    bitrate = target_bitrate(info['bitrate'])
     result = subprocess.run(
         [
             'ffmpeg', '-hide_banner', '-loglevel', 'error', '-nostdin', '-y',
@@ -203,18 +203,18 @@ def ensure_backup(s3, bucket, key):
     return backup_key
 
 
-def upload_args(head, key):
-    content_type = head.get('ContentType')
+def build_upload_args(source_metadata, key):
+    content_type = source_metadata.get('ContentType')
     if not content_type or content_type in {'application/octet-stream', 'binary/octet-stream'}:
-        content_type = SUPPORTED_CONTENT_TYPES.get(Path(key).suffix.lower(), 'application/octet-stream')
+        content_type = EXTENSION_CONTENT_TYPES.get(Path(key).suffix.lower(), 'application/octet-stream')
 
-    args = {'ContentType': content_type}
+    extra_args = {'ContentType': content_type}
     for field in ('CacheControl', 'ContentDisposition', 'ContentLanguage'):
-        if head.get(field):
-            args[field] = head[field]
-    if head.get('Metadata'):
-        args['Metadata'] = head['Metadata']
-    return args
+        if source_metadata.get(field):
+            extra_args[field] = source_metadata[field]
+    if source_metadata.get('Metadata'):
+        extra_args['Metadata'] = source_metadata['Metadata']
+    return extra_args
 
 
 def cache_entry(size, action):
@@ -225,9 +225,9 @@ def cache_entry(size, action):
     }
 
 
-def process(args):
+def run_normalization(args):
     bucket = require_env('S3_BUCKET_NAME')
-    s3 = create_client()
+    s3 = create_s3_client()
     cache = load_cache(s3, bucket)
     objects = list(list_audio(s3, bucket))
     summary = Counter()
@@ -246,7 +246,7 @@ def process(args):
             continue
 
         suffix = Path(key).suffix.lower()
-        if suffix not in SUPPORTED_CONTENT_TYPES:
+        if suffix not in EXTENSION_CONTENT_TYPES:
             summary['unsupported'] += 1
             print(f'{prefix} SKIP unsupported extension {key}', flush=True)
             continue
@@ -257,10 +257,10 @@ def process(args):
                 output = Path(temp_dir) / 'compressed.mp3'
 
                 s3.download_file(bucket, key, str(source))
-                info = probe(source)
+                info = probe_audio(source)
                 summary['checked'] += 1
 
-                if is_compliant(info):
+                if meets_audio_targets(info):
                     summary['compliant'] += 1
                     print(f'{prefix} OK {key} ({describe(info)})', flush=True)
                     if not args.dry_run:
@@ -274,18 +274,18 @@ def process(args):
                     print(f'{prefix} WOULD COMPRESS {key} ({describe(info)})', flush=True)
                     continue
 
-                sample_rate, bitrate = compress(source, output, info)
-                output_info = probe(output)
-                if not is_compliant(output_info):
+                sample_rate, bitrate = transcode_to_mono_mp3(source, output, info)
+                output_info = probe_audio(output)
+                if not meets_audio_targets(output_info):
                     raise RuntimeError(f'verification failed: {describe(output_info)}')
 
-                head = s3.head_object(Bucket=bucket, Key=key)
+                source_metadata = s3.head_object(Bucket=bucket, Key=key)
                 backup_key = ensure_backup(s3, bucket, key)
                 s3.upload_file(
                     str(output),
                     bucket,
                     key,
-                    ExtraArgs=upload_args(head, key),
+                    ExtraArgs=build_upload_args(source_metadata, key),
                 )
 
                 output_size = output.stat().st_size
@@ -332,7 +332,7 @@ def main():
     parser = argparse.ArgumentParser(description='Normalize audio stored under message/audio/.')
     parser.add_argument('--dry-run', action='store_true')
     parser.add_argument('--ignore-cache', action='store_true')
-    return process(parser.parse_args())
+    return run_normalization(parser.parse_args())
 
 
 if __name__ == '__main__':

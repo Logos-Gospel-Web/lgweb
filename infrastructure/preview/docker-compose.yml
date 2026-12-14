@@ -19,8 +19,8 @@ services:
             - ADMIN_URL=admin:8000
             - GOATCOUNTER_URL=goatcounter:8080
             - WEB_URL=:8000
-            - WEB_REDIR_URL=:8001
-            - WEB_REDIR_TARGET=http://localhost:8000
+            - WEB_REDIRECT_URL=:8001
+            - WEB_REDIRECT_TARGET=http://localhost:8000
             - GOATCOUNTER_HOSTNAME=:8002
         volumes:
             - caddy_data:/data/

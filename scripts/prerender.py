@@ -11,9 +11,9 @@ import hashlib
 import json
 
 _templates = [
-    'site/prerendered/base_head.html',
-    'site/prerendered/base_body.html',
-    'site/prerendered/error_head.html',
+    'site/prerendered/head_includes.html',
+    'site/prerendered/body_includes.html',
+    'site/prerendered/error_head_includes.html',
     'site/prerendered/webmanifest.json',
 ]
 
@@ -30,23 +30,23 @@ def _generate_favicons(output_dir: Path):
     maskable_template = get_template(f'favicons/maskable')
     rounded_template = get_template(f'favicons/rounded')
     contexts = { lang: { 'text_template': f'./{lang}' } for lang in LANGUAGES }
-    icons = { lang: icon_template.render(context) for lang, context in contexts.items() }
-    maskables = { lang: maskable_template.render(context) for lang, context in contexts.items() }
-    roundeds = { lang: rounded_template.render(context) for lang, context in contexts.items() }
+    plain_svgs = { lang: icon_template.render(context) for lang, context in contexts.items() }
+    maskable_svgs = { lang: maskable_template.render(context) for lang, context in contexts.items() }
+    rounded_svgs = { lang: rounded_template.render(context) for lang, context in contexts.items() }
 
     hasher = hashlib.sha256()
-    for svg in icons.values():
+    for svg in plain_svgs.values():
         hasher.update(svg.encode())
-    for svg in maskables.values():
+    for svg in maskable_svgs.values():
         hasher.update(svg.encode())
-    for svg in roundeds.values():
+    for svg in rounded_svgs.values():
         hasher.update(svg.encode())
     favicon_hash = hasher.hexdigest()[:8]
 
     for lang in LANGUAGES:
-        icon = icons[lang]
-        maskable = maskables[lang]
-        rounded = roundeds[lang]
+        icon = plain_svgs[lang]
+        maskable = maskable_svgs[lang]
+        rounded = rounded_svgs[lang]
 
         out_dir = output_dir / lang / favicon_hash
         out_dir.mkdir(parents=True, exist_ok=True)
@@ -69,17 +69,17 @@ def _read_manifest(manifest_file: Path):
     except:
         sys.exit(f'"{manifest_file}" is not a valid json.')
 
-def _generate_single_template(template_path: str, context: dict[str, str]):
+def _render_template(template_path: str, context: dict[str, str]):
     template = get_template(template_path)
     content = template.render(context)
     if template_path.endswith('.json'):
         content = json.dumps(json.loads(content), separators=(',', ':'))
     return (template.origin.name, content)
 
-def _generate_templates(context: dict[str, str]):
-    return [_generate_single_template(t, context) for t in _templates]
+def _render_templates(context: dict[str, str]):
+    return [_render_template(t, context) for t in _templates]
 
-def _setup(template_dir: str):
+def _configure_django_templates(template_dir: str):
     settings.configure(
         TEMPLATES=[
             {
@@ -91,7 +91,7 @@ def _setup(template_dir: str):
     )
     django.setup()
 
-class Context(dict[str, str]):
+class PlaceholderContext(dict[str, str]):
     def __init__(self):
         super().__init__({ 'debug': False })
 
@@ -104,18 +104,18 @@ class Context(dict[str, str]):
 def _parse_args():
     parser = argparse.ArgumentParser()
     parser.add_argument(
-        "--base",
+        "--template-dir",
         type=str,
         required=False,
         default=None,
         help="Template directory"
     )
     parser.add_argument(
-        "--output",
+        "--favicon-dir",
         type=str,
         required=False,
         default=None,
-        help="Output directory"
+        help="Favicon output directory"
     )
     parser.add_argument(
         "--manifest",
@@ -134,13 +134,13 @@ def _parse_args():
 
 def main():
     args = _parse_args()
-    template_dir: str | None = args.base
-    _setup(template_dir)
+    template_dir: str | None = args.template_dir
+    _configure_django_templates(template_dir)
     manifest_file: str | None = args.manifest
-    output_dir: str | None  = args.output
+    favicon_dir: str | None = args.favicon_dir
     dry_run: bool = args.dry_run
 
-    context = Context()
+    context = PlaceholderContext()
 
     if manifest_file:
         manifest = _read_manifest(Path(manifest_file))
@@ -149,11 +149,11 @@ def main():
         context['css_noscript'] = manifest['noscript.css'].strip('/')
         context['css_error'] = manifest['error.css'].strip('/')
 
-    if output_dir:
-        favicon_hash = _generate_favicons(Path(output_dir))
+    if favicon_dir:
+        favicon_hash = _generate_favicons(Path(favicon_dir))
         context['favicon_hash'] = favicon_hash
 
-    templates = _generate_templates(context)
+    templates = _render_templates(context)
 
     if dry_run:
         print(templates)

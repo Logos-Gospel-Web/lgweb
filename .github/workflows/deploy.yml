@@ -34,7 +34,7 @@ jobs:
         shell: sh
         run: |
           docker compose pull
-          docker compose run --rm --no-deps cron ./deploy/migrations
+          docker compose run --rm --no-deps cron ./deploy/migrate.sh
           docker compose up -d --remove-orphans
         env:
           ALLOWED_HOSTS: "${{ vars.ALLOWED_HOSTS }}"
@@ -55,8 +55,8 @@ jobs:
           HEAD_INJECT: "${{ vars.HEAD_INJECT }}"
           GOATCOUNTER_HOSTNAME: "${{ vars.GOATCOUNTER_HOSTNAME }}"
           WEB_URL: "${{ vars.WEB_URL }}"
-          WEB_REDIR_URL: "${{ vars.WEB_REDIR_URL }}"
-          WEB_REDIR_TARGET: "${{ vars.WEB_REDIR_TARGET }}"
+          WEB_REDIRECT_URL: "${{ vars.WEB_REDIRECT_URL }}"
+          WEB_REDIRECT_TARGET: "${{ vars.WEB_REDIRECT_TARGET }}"
           NAV_THRESHOLD: "${{ vars.NAV_THRESHOLD }}"
           MAXMIND_LICENSE: "${{ secrets.MAXMIND_LICENSE }}"
           MEILI_MASTER_KEY: "${{ secrets.MEILI_MASTER_KEY }}"
