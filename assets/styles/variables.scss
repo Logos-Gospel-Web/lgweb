@@ -16,7 +16,7 @@ $-palette: (
   "highlight-bg": #a9c8b6,
 );
 
-@function color($name) {
+@function theme($name) {
   @return map.get($-palette, $name);
 }
 
