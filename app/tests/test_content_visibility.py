@@ -11,7 +11,7 @@ from ..services import content_visibility
 
 class ContentVisibilityTests(TestCase):
     def setUp(self):
-        self.purge = patch('app.models.purge_cache')
+        self.purge = patch('app.signals.purge_cache')
         self.purge.start()
         self.addCleanup(self.purge.stop)
 

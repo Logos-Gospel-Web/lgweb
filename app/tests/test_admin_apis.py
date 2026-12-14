@@ -15,7 +15,7 @@ class EditUrlApiTests(TestCase):
         self.env.start()
         self.addCleanup(self.env.stop)
 
-        self.purge = patch('app.models.purge_cache')
+        self.purge = patch('app.signals.purge_cache')
         self.purge.start()
         self.addCleanup(self.purge.stop)
 
