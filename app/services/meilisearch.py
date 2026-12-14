@@ -3,12 +3,12 @@ import logging
 import urllib.error
 import urllib.request
 from datetime import date, datetime
-from os import environ
+from packages.core import config
 
 from bs4 import BeautifulSoup
 from django.utils.timezone import get_current_timezone
 
-from ..lang import LANGUAGES, Language
+from packages.core.lang import LANGUAGES, Language
 
 
 logger = logging.getLogger(__name__)
@@ -18,19 +18,16 @@ _had_ensured_configs = False
 
 
 def _base_url() -> str:
-    return environ.get('MEILI_URL', '').rstrip('/')
+    return config.meili_url()
 
 
 def _timeout() -> float:
-    try:
-        return float(environ.get('MEILI_TIMEOUT', '5'))
-    except ValueError:
-        return 5.0
+    return config.meili_timeout()
 
 
 def _headers() -> dict[str, str]:
     headers = {'Content-Type': 'application/json'}
-    key = environ.get('MEILI_MASTER_KEY', '')
+    key = config.meili_master_key()
     if key:
         headers['Authorization'] = 'Bearer ' + key
     return headers

@@ -4,11 +4,11 @@ from django.shortcuts import redirect
 from django.http import HttpRequest, HttpResponse
 from django.utils.timezone import get_current_timezone
 
-from ..lang import LANGUAGES, is_valid_language
+from packages.core.lang import LANGUAGES, is_valid_language
 from ..models import Message
 from ..services.links import topic_link, message_link
-from ..services.view_cache import use_cache
-from ..services.view_context import get_base_url
+from packages.core.http.cache import use_cache
+from packages.core.http.context import get_base_url
 
 def get_static_pages(base_url):
     return [[(lang, base_url + reverse(page, args=(lang,))) for lang in LANGUAGES] for page in ('home', 'contact')]

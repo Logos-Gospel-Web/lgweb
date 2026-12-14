@@ -1,0 +1,52 @@
+from os import environ
+
+
+def _env(name: str, default: str = '') -> str:
+    return environ.get(name, default)
+
+
+def main_url() -> str:
+    return _env('MAIN_URL')
+
+
+def contact_email() -> str:
+    return _env('CONTACT_EMAIL')
+
+
+def force_https() -> bool:
+    return bool(_env('FORCE_HTTPS'))
+
+
+def head_inject() -> str:
+    return _env('HEAD_INJECT')
+
+
+def goatcounter_hostname() -> str:
+    return _env('GOATCOUNTER_HOSTNAME')
+
+
+def meili_url() -> str:
+    return _env('MEILI_URL').rstrip('/')
+
+
+def meili_timeout() -> float:
+    try:
+        return float(_env('MEILI_TIMEOUT', '5'))
+    except ValueError:
+        return 5.0
+
+
+def meili_master_key() -> str:
+    return _env('MEILI_MASTER_KEY')
+
+
+def brevo_api_key() -> str:
+    return _env('BREVO_API_KEY')
+
+
+def contact_form_recipients() -> list[str]:
+    return [x.strip() for x in _env('CONTACT_FORM_RECIPIENTS').split(',') if x]
+
+
+def contact_form_template_id() -> int:
+    return int(_env('CONTACT_FORM_TEMPLATE_ID', '0'))

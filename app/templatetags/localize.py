@@ -1,6 +1,6 @@
 from django import template
 from django.utils import translation
-from ..lang import to_locale, to_lang
+from packages.core.lang import to_locale, to_lang
 
 register = template.Library()
 

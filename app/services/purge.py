@@ -1,11 +1,10 @@
 from django.core.cache import caches
-from os import environ
+from packages.core import config
 from urllib.request import urlopen
 
 from .content_visibility import has_newly_visible_content
-from .debounce import debounce
+from packages.core.debounce import debounce
 
-_main_url = environ.get('MAIN_URL')
 
 def _purge():
     caches['default'].clear()
@@ -15,17 +14,19 @@ def _purge():
 
 @debounce(0.5)
 def purge_cache():
-    if _main_url:
+    main_url = config.main_url()
+    if main_url:
         # print('send purge_cache request')
-        urlopen(f'http://{_main_url}/private/purge_cache').close()
+        urlopen(f'http://{main_url}/private/purge_cache').close()
     else:
         has_newly_visible_content()
         _purge()
 
 @debounce(0.5)
 def purge_cache_if_needed():
-    if _main_url:
+    main_url = config.main_url()
+    if main_url:
         # print('send purge_cache_if_needed request')
-        urlopen(f'http://{_main_url}/private/purge_cache_if_needed').close()
+        urlopen(f'http://{main_url}/private/purge_cache_if_needed').close()
     elif has_newly_visible_content():
         _purge()

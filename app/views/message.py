@@ -4,11 +4,11 @@ from django.utils.translation import gettext as _
 from django.urls import reverse
 from django.db.models import Prefetch
 
-from ..lang import Language
+from packages.core.lang import Language
 from ..services.author import format_author
 from ..services.messages import get_messages
-from ..services.view_cache import use_cache
-from ..services.view_context import RequestContext, with_context, make_title, NotFound
+from packages.core.http.cache import use_cache
+from packages.core.http.context import RequestContext, with_context, make_title, NotFound
 
 def get_message(slug, position, lang, now):
     return get_messages(lang, now)\

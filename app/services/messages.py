@@ -1,4 +1,4 @@
-from ..lang import with_lang
+from packages.core.lang import with_lang
 from ..models import Message
 
 def get_messages(lang, now, with_parent=True):

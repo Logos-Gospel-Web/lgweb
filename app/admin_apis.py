@@ -7,10 +7,10 @@ from django.core.files.storage import default_storage
 from base64 import b64encode
 from hashlib import sha256
 
-from .lang import to_locale
+from packages.core.lang import to_locale
 from .models import HomePage, Topic
 from .services.links import message_link, topic_link
-from .services.import_doc import import_doc, process_doc
+from packages.infrastructure.import_doc import import_doc, process_doc
 from .services.author import format_author
 
 def admin_api(fn):

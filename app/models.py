@@ -5,7 +5,7 @@ import ulid
 
 from .services.meilisearch import is_meili_enabled, meili_update_messages
 from .services.purge import purge_cache
-from .lang import LANGUAGES, LANGUAGE_NAMES, with_lang
+from packages.core.lang import LANGUAGES, LANGUAGE_NAMES, with_lang
 
 class CacheInvalidationQuerySet(models.QuerySet):
     def update(self, *args, **kwargs):

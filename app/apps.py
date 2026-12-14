@@ -5,4 +5,7 @@ class Config(AppConfig):
     name = 'app'
 
     def ready(self):
+        from packages.core.http.context import register_menu_provider
+        from app.services.menu import get_menu
+        register_menu_provider(get_menu)
         import app.signals
