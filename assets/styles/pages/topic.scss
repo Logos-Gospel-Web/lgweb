@@ -37,11 +37,11 @@
     }
 }
 
-.topic__msg {
+.topic__message {
     @extend .link;
 }
 
-.topic__dl__icon {
+.topic__download-icon {
     @include icons.icon-download;
     padding-right: .1em;
 }

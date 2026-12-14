@@ -1,6 +1,6 @@
 @use "../icons";
 
-.search__form {
+.search-form {
     position: relative;
     display: block;
     width: 100%;
@@ -11,7 +11,7 @@
     box-shadow: 1px 1px 3px 0 #333333;
 }
 
-.search__input {
+.search-form__input {
     display: block;
     width: 100%;
     height: 24px;
@@ -21,7 +21,7 @@
     padding-right: 40px;
 }
 
-.search__button {
+.search-form__button {
     @include icons.icon-search;
     padding: 0 8px;
     border: none;

@@ -62,7 +62,7 @@
 }
 
 .toolbar__edit {
-    @extend .link--hidden;
+    @extend .link--plain;
     padding: 5px 0 7px;
 }
 
@@ -77,16 +77,16 @@
 }
 
 .toolbar__language {
-    @extend .link--hidden;
+    @extend .link--plain;
     padding: 4px 0 8px;
 }
 
-.toolbar__fontsize {
+.toolbar__font-size {
     @include icons.icon-font-size;
     padding: 23px 0 25px;
 }
 
-.fontsize {
+.font-size {
     background-color: theme("gray");
     text-align: center;
     position: fixed;
@@ -99,33 +99,33 @@
     box-shadow: shadow(2);
 }
 
-.fontsize--hidden {
+.font-size--hidden {
     display: none;
 }
 
-.fontsize__title {
+.font-size__title {
     font-size: 18px;
     line-height: 32px;
 }
 
-.fontsize__editor {
+.font-size__controls {
     font-size: 18px;
     line-height: 1;
 }
 
-.fontsize__slider {
+.font-size__slider {
     display: inline-block;
     vertical-align: middle;
     margin: 0 8px;
 
-    .slider {
+    .range-slider {
         width: 120px;
         height: 10px;
         background-color: #a9acb1;
         border-radius: 15px;
     }
 
-    .slider__thumb {
+    .range-slider__thumb {
         width: 20px;
         height: 20px;
         right: -10px;
@@ -136,7 +136,7 @@
     }
 }
 
-.fontsize__button {
+.font-size__button {
     display: inline-block;
     vertical-align: middle;
     width: 28px;
@@ -146,11 +146,11 @@
     color: theme("primary")
 }
 
-.fontsize__button--plus {
+.font-size__button--plus {
     @include icons.icon-plus;
 }
 
-.fontsize__button--minus {
+.font-size__button--minus {
     @include icons.icon-minus;
 }
 

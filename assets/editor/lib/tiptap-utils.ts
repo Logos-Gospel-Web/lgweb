@@ -15,7 +15,7 @@ import {
 
 export const MAX_FILE_SIZE = 5 * 1024 * 1024 // 5MB
 
-export const MAC_SYMBOLS: Record<string, string> = {
+export const SHORTCUT_KEY_SYMBOLS: Record<string, string> = {
     mod: '⌘',
     command: '⌘',
     meta: '⌘',
@@ -31,7 +31,7 @@ export const MAC_SYMBOLS: Record<string, string> = {
     capslock: '⇪',
 } as const
 
-export const SR_ONLY = {
+export const SCREEN_READER_ONLY_STYLE = {
     position: 'absolute',
     width: '1px',
     height: '1px',
@@ -43,7 +43,7 @@ export const SR_ONLY = {
     borderWidth: 0,
 } as const
 
-export function cn(
+export function classNames(
     ...classes: (string | boolean | undefined | null)[]
 ): string {
     return classes.filter(Boolean).join(' ')
@@ -63,18 +63,21 @@ export function isMac(): boolean {
 /**
  * Formats a shortcut key based on the platform (Mac or non-Mac)
  * @param key - The key to format (e.g., "ctrl", "alt", "shift")
- * @param isMac - Boolean indicating if the platform is Mac
+ * @param macOS - Boolean indicating if the platform is macOS
  * @param capitalize - Whether to capitalize the key (default: true)
  * @returns Formatted shortcut key symbol
  */
 export const formatShortcutKey = (
     key: string,
-    isMac: boolean,
+    macOS: boolean,
     capitalize: boolean = true,
 ) => {
-    if (isMac) {
+    if (macOS) {
         const lowerKey = key.toLowerCase()
-        return MAC_SYMBOLS[lowerKey] || (capitalize ? key.toUpperCase() : key)
+        return (
+            SHORTCUT_KEY_SYMBOLS[lowerKey] ||
+            (capitalize ? key.toUpperCase() : key)
+        )
     }
 
     return capitalize ? key.charAt(0).toUpperCase() + key.slice(1) : key
@@ -83,7 +86,7 @@ export const formatShortcutKey = (
 /**
  * Parses a shortcut key string into an array of formatted key symbols
  * @param shortcutKeys - The string of shortcut keys (e.g., "ctrl-alt-shift")
- * @param delimiter - The delimiter used to split the keys (default: "-")
+ * @param delimiter - The delimiter used to split the keys (default: "+")
  * @param capitalize - Whether to capitalize the keys (default: true)
  * @returns Array of formatted shortcut key symbols
  */

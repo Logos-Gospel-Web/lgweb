@@ -20,7 +20,7 @@
             min-width: 240px;
         }
 
-        .body {
+        .site-content {
             display: table-cell;
             vertical-align: top;
             width: 100%;
@@ -39,14 +39,14 @@
         display: none;
     }
 
-    .body {
+    .site-content {
         display: block;
         padding-right: 0;
         width: auto;
     }
 }
 
-.sidebar__content {
+.sidebar__inner {
     width: inherit;
     border-left: 2px solid theme("primary");
 }
@@ -66,7 +66,7 @@
 .sidebar__item {
     display: block;
     padding: .5em 1em;
-    @extend .link--hover;
+    @extend .link--subtle;
 }
 
 .sidebar__item--active {

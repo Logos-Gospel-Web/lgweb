@@ -5,10 +5,10 @@
 {% load page_link %}
 
 {% block content %}
-<main class="main">
-    <div class="body">
+<main class="site-main">
+    <div class="site-content">
         {% include '../components/search_form.html' %}
-        <div class="search__count">{% translate '找不到相關信息' %}</div>
+        <div class="search__summary">{% translate '找不到相關信息' %}</div>
     </div>
 </main>
 {% endblock content %}

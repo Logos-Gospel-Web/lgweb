@@ -9,7 +9,7 @@
     @extend .inline-block-fix;
 }
 
-.slideshow__filler {
+.slideshow__track {
     width: 100%;
     display: inline-block;
 }
@@ -44,7 +44,7 @@ $latest-border-radius: 12px;
 }
 
 .latest__row {
-    @extend .link--hidden;
+    @extend .link--plain;
     display: table-row;
 
     &:nth-child(odd) {
@@ -104,23 +104,23 @@ $latest-border-radius: 12px;
     background-clip: content-box;
 }
 
-.latest__page {
+.latest__message {
     display: table-cell;
     width: 100%;
     padding: 8px 0 8px 12px;
 }
 
-.latest__page__inner {
+.latest__message-inner {
     display: table;
     width: 100%;
 }
 
 .latest__title,
-.latest__parent {
+.latest__topic {
     display: table-cell;
 }
 
-.latest__parent {
+.latest__topic {
     text-align: right;
     color: #666;
 }
@@ -139,22 +139,22 @@ $latest-border-radius: 12px;
         transform: scaleY(-1);
     }
 
-    .latest__date__part {
+    .latest__date-part {
         transform: scaleY(-1);
         display: block;
         text-align: center;
     }
 
-    .latest__date__label {
+    .latest__date-label {
         display: none;
     }
 
     .latest__title,
-    .latest__parent {
+    .latest__topic {
         display: table-row;
     }
 
-    .latest__parent {
+    .latest__topic {
         text-align: left;
         &::before {
             content: "\2014\a0"
@@ -182,7 +182,7 @@ $latest-border-radius: 12px;
     border-radius: 12px;
     transition: all .3s ease-in-out;
 
-    @extend .link--hidden;
+    @extend .link--plain;
     @extend .inline-block-fix;
 
     &:hover {
@@ -194,12 +194,12 @@ $latest-border-radius: 12px;
     }
 }
 
-.promo__left {
+.promo__media {
     display: table-cell;
     width: 180px;
 }
 
-.promo__left__inner {
+.promo__media-inner {
     padding-bottom: 100%;
     overflow: hidden;
     position: relative;
@@ -227,7 +227,7 @@ $latest-border-radius: 12px;
     border-radius: 12px;
 }
 
-.promo__right {
+.promo__body {
     display: table-cell;
     overflow-wrap: break-word;
     vertical-align: top;
@@ -244,13 +244,13 @@ $latest-border-radius: 12px;
 }
 
 @media not screen and (min-width: 960px) {
-    .promo__left {
+    .promo__media {
         width: 150px;
     }
 }
 
 @media not screen and (min-width: 840px) {
-    .promo__left {
+    .promo__media {
         width: 120px;
     }
 }
@@ -259,13 +259,13 @@ $latest-border-radius: 12px;
     .promo {
         width: 100%;
     }
-    .promo__left {
+    .promo__media {
         width: 180px;
     }
 }
 
 @media not screen and (min-width: 600px) {
-    .promo__left {
+    .promo__media {
         width: 150px;
     }
 }
@@ -276,12 +276,12 @@ $latest-border-radius: 12px;
         text-align: center;
     }
 
-    .promo__left {
+    .promo__media {
         width: 180px;
         display: inline-block;
     }
 
-    .promo__right {
+    .promo__body {
         display: block;
         padding: 0;
     }
