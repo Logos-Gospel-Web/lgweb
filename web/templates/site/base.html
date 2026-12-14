@@ -8,8 +8,8 @@
     <meta name="theme-color" content="#AA78B9">
     <title>{{ title }}</title>
     <link rel="canonical" href="{{ full_url }}">
-    {% include './prerendered/base_head.html' %}
-    {% include './components/banner_style.html' %}
+    {% include './prerendered/head_includes.html' %}
+    {% include './components/font_faces.html' %}
     {% if head_injection_html %}{{ head_injection_html|safe }}{% endif %}
 </head>
 <body>
@@ -18,7 +18,7 @@
         {% block content %}{% endblock %}
         {% include './components/footer.html' %}
     </div>
-    {% include './prerendered/base_body.html' %}
+    {% include './prerendered/body_includes.html' %}
     {% if debug %}
     <script>
         window.goatcounter = { allow_local: true }

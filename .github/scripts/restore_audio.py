@@ -7,7 +7,7 @@ from collections import Counter
 from normalize_audio import (
     AUDIO_PREFIX,
     BACKUP_PREFIX,
-    create_client,
+    create_s3_client,
     load_cache,
     require_env,
     save_cache,
@@ -24,9 +24,9 @@ def list_backups(s3, bucket):
             yield key, int(item['Size'])
 
 
-def process(args):
+def run_restore(args):
     bucket = require_env('S3_BUCKET_NAME')
-    s3 = create_client()
+    s3 = create_s3_client()
     cache = load_cache(s3, bucket)
     backups = list(list_backups(s3, bucket))
     summary = Counter()
@@ -90,7 +90,7 @@ def main():
     )
     parser.add_argument('--dry-run', action='store_true')
     parser.add_argument('--delete-backups', action='store_true')
-    return process(parser.parse_args())
+    return run_restore(parser.parse_args())
 
 
 if __name__ == '__main__':

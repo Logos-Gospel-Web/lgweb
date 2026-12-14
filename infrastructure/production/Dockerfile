@@ -64,7 +64,7 @@ RUN python manage.py collectstatic --no-input &&\
 
 COPY --from=compiler /compiled/manifest.json /manifest.json
 
-RUN python scripts/prerender.py --base=/lgweb/web/templates --output=/prerendered --manifest=/manifest.json &&\
+RUN python scripts/prerender.py --template-dir=/lgweb/web/templates --favicon-dir=/prerendered --manifest=/manifest.json &&\
     rm -f /lgweb/scripts/prerender.py &&\
     rm -rf /lgweb/web/templates/favicons
 
@@ -81,11 +81,11 @@ CMD [ "gunicorn", "--bind", "0.0.0.0:8000", "project.wsgi:application",  "--capt
 FROM base AS cron
 
 COPY --chmod=600 deploy/crontab /etc/crontabs/root
-COPY --chmod=700 deploy/cron /cron
+COPY --chmod=700 deploy/run_management_command.sh /cron
 COPY --from=preprocessor /lgweb /lgweb
 COPY --parents apps/content/migrations /lgweb/
 COPY --parents apps/ops/management apps/search/management /lgweb/
-COPY --parents --chmod=700 deploy/migrations /lgweb/
+COPY --parents --chmod=700 deploy/migrate.sh /lgweb/
 
 CMD [ "crond", "-f", "-d", "6" ]
 

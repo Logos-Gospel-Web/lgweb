@@ -16,7 +16,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: normalize-audio
+  group: restore-audio
   cancel-in-progress: false
 
 jobs:
