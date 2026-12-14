@@ -2,11 +2,11 @@ from django.shortcuts import render
 from django.db.models import Prefetch
 from django.http import HttpRequest
 
-from ..lang import Language, with_lang
+from packages.core.lang import Language, with_lang
 from ..models import Topic
 from ..services.messages import get_messages
-from ..services.view_cache import use_cache
-from ..services.view_context import RequestContext, with_context, make_title
+from packages.core.http.cache import use_cache
+from packages.core.http.context import RequestContext, with_context, make_title
 
 def get_topic_by_slug(slug, lang, now, with_children=True):
     res = Topic.objects\

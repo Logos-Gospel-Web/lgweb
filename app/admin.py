@@ -1,7 +1,7 @@
 from django import forms
 from django.contrib import admin
 from django.forms.widgets import Input, TextInput, HiddenInput
-from .lang import LANGUAGE_NAMES, with_lang
+from packages.core.lang import LANGUAGE_NAMES, with_lang
 from .models import Banner, HomePage, HomeBanner, Promotion, Message, Topic, ChildMenuItem, ParentMenuItem, Contact
 
 def make_multilingual_fields(*fields: str, collapsed: bool = False):

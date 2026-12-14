@@ -1,6 +1,6 @@
 from django.urls import reverse
 from django.utils import translation
-from ..lang import to_lang
+from packages.core.lang import to_lang
 
 def topic_link(slug, language=None):
     if language is None:

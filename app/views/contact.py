@@ -5,12 +5,12 @@ from django.views.decorators.csrf import csrf_exempt
 from django_ratelimit.core import is_ratelimited
 import re
 
-from ..lang import Language
+from packages.core.lang import Language
 from ..models import Contact
 from ..services.client_info import get_ip
-from ..services.send_email import send_contact_email
-from ..services.view_cache import use_cache
-from ..services.view_context import RequestContext, with_context, make_title
+from packages.infrastructure.send_email import send_contact_email
+from packages.core.http.cache import use_cache
+from packages.core.http.context import RequestContext, with_context, make_title
 
 _keys = {
     'name': '3nj99LU9Ko',

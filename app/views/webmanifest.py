@@ -3,8 +3,8 @@ from django.shortcuts import render
 from django.utils import translation
 from django.utils.translation import gettext as _
 
-from ..lang import is_valid_language, to_locale
-from ..services.view_cache import use_cache
+from packages.core.lang import is_valid_language, to_locale
+from packages.core.http.cache import use_cache
 
 @use_cache()
 def webmanifest(request: HttpRequest, lang, hash = '0') -> HttpResponse:

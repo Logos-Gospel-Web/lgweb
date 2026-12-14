@@ -4,7 +4,7 @@ import django
 from django.conf import settings
 from django.template.loader import get_template
 from pathlib import Path
-from app.lang import LANGUAGES
+from packages.core.lang import LANGUAGES
 import hashlib
 import json
 import sys

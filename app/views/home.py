@@ -2,11 +2,11 @@ from django.http import HttpRequest, HttpResponse
 from django.shortcuts import render
 from django.utils.translation import gettext as _
 
-from ..lang import Language
+from packages.core.lang import Language
 from ..models import HomeBanner, Promotion
 from ..services.messages import get_messages
-from ..services.view_cache import use_cache
-from ..services.view_context import RequestContext, with_context, make_title
+from packages.core.http.cache import use_cache
+from packages.core.http.context import RequestContext, with_context, make_title
 
 def get_home_banners(lang, now):
     return HomeBanner.objects\

@@ -10,15 +10,20 @@ from django.utils.translation import gettext as _
 from django.utils.translation.trans_real import parse_accept_lang_header
 from django.shortcuts import render
 from django.views.decorators.csrf import csrf_exempt
-from os import environ
 
-from .menu import get_menu
+from .. import config
 from ..lang import Language, is_valid_language, to_locale, to_lang_tag
 
-_contact_email = environ.get('CONTACT_EMAIL')
-_force_https = environ.get('FORCE_HTTPS')
-_head_inject = environ.get('HEAD_INJECT', '')
-_goatcounter_hostname = environ.get('GOATCOUNTER_HOSTNAME', '')
+_menu_provider = None
+
+def register_menu_provider(provider):
+    global _menu_provider
+    _menu_provider = provider
+
+def _load_menu(now, cache):
+    if _menu_provider is None:
+        return []
+    return _menu_provider(now, cache=cache)
 
 _PREVIEW_KEY = 'preview'
 _DEFAULT_LANG = 'sc'
@@ -60,10 +65,10 @@ class RequestContext:
         self.search_form_url = reverse('search_form', args=(lang,))
         self.search_max_length = 20
 
-        self.menu = get_menu(now, cache=not has_preview)
-        self.contact_email = _contact_email
-        self.head_inject = _head_inject
-        self.goatcounter_hostname = _goatcounter_hostname
+        self.menu = _load_menu(now, cache=not has_preview)
+        self.contact_email = config.contact_email()
+        self.head_inject = config.head_inject()
+        self.goatcounter_hostname = config.goatcounter_hostname()
 
     def asdict(self):
         return vars(self)
@@ -110,7 +115,7 @@ def with_context(allow_post = False):
     return decorator
 
 def get_base_url(request: HttpRequest):
-    return f'{request.scheme if not _force_https else "https"}://{request.get_host()}'
+    return f'{request.scheme if not config.force_https() else "https"}://{request.get_host()}'
 
 def make_title(title: str) -> str:
     return f'{title} | {_("聖道福音網")} Logos Gospel Web'

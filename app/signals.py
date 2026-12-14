@@ -5,9 +5,9 @@ from django.db.models import signals
 from django.dispatch import receiver
 from .models import Banner, Message
 from .services.meilisearch import meili_delete_messages, meili_update_messages
-from .services.subfont import make_subfont
+from packages.infrastructure.subfont import make_subfont
 
-from .services.random_string import random_string
+from packages.core.random_string import random_string
 
 @receiver(signals.post_save, sender=Message)
 def message_post_save(sender, instance, raw=False, **kwargs):

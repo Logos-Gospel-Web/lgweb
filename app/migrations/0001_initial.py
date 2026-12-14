@@ -6,7 +6,7 @@ from django.db import migrations, models
 from django.db.backends.base.schema import BaseDatabaseSchemaEditor
 import django.db.models.deletion
 
-from app.lang import LANGUAGES
+from packages.core.lang import LANGUAGES
 
 def add_home_page(apps: Apps, schema_editor: BaseDatabaseSchemaEditor):
     HomePage = apps.get_model('app', 'HomePage')

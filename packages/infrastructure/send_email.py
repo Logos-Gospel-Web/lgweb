@@ -1,29 +1,27 @@
 from urllib import request, error
 import json
 import logging
-from os import environ
+from ..core import config
 
 logger = logging.getLogger(__name__)
 
-_data = {
-    'to': [{ 'email': x.strip() } for x in environ.get('CONTACT_FORM_RECIPIENTS', '').split(',') if x],
-    'templateId': int(environ.get('CONTACT_FORM_TEMPLATE_ID', '0')),
-}
-
-_api_key = environ.get('BREVO_API_KEY', '')
-
-_headers = {
-    'accept': 'application/json',
-    'content-type': 'application/json',
-    'api-key': _api_key,
-}
-
 def send_contact_email(contact_id, base_url, name, email, comment):
-    if not _api_key:
+    api_key = config.brevo_api_key()
+    if not api_key:
         return False
 
-    data = json.dumps({
-        **_data,
+    data = {
+        'to': [{'email': x} for x in config.contact_form_recipients()],
+        'templateId': config.contact_form_template_id(),
+    }
+    headers = {
+        'accept': 'application/json',
+        'content-type': 'application/json',
+        'api-key': api_key,
+    }
+
+    body = json.dumps({
+        **data,
         'params': {
             'CONTACT_ID': contact_id,
             'BASE_URL': base_url,
@@ -34,7 +32,7 @@ def send_contact_email(contact_id, base_url, name, email, comment):
     })
 
     try:
-        req = request.Request('https://api.brevo.com/v3/smtp/email', headers=_headers, data=data.encode())
+        req = request.Request('https://api.brevo.com/v3/smtp/email', headers=headers, data=body.encode())
         with request.urlopen(req) as resp:
             return resp.status < 300
     except (error.HTTPError, error.URLError) as e:

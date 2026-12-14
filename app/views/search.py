@@ -6,10 +6,10 @@ from django.shortcuts import render, redirect
 from django.utils.translation import gettext as _
 from django.urls import reverse
 
-from ..lang import Language
+from packages.core.lang import Language
 from ..services.messages import get_messages
 from ..services.meilisearch import meili_search
-from ..services.view_context import RequestContext, make_title, with_context
+from packages.core.http.context import RequestContext, make_title, with_context
 
 _PAGE_SIZE = 20
 
