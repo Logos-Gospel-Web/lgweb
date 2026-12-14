@@ -61,7 +61,9 @@ CACHES = {
 # Application definition
 
 INSTALLED_APPS = [
-    'app.apps.Config',
+    'apps.content.apps.ContentConfig',
+    'apps.search.apps.SearchConfig',
+    'apps.ops.apps.OpsConfig',
     'grappelli.dashboard',
     'grappelli',
     'django.contrib.admin',
@@ -135,7 +137,7 @@ if environ.get('ERROR_LOG_FILE'):
 # Database
 # https://docs.djangoproject.com/en/4.1/ref/settings/#databases
 
-DATABASE_ROUTERS = ('app.dbrouter.DbRouter',)
+DATABASE_ROUTERS = ('apps.contact.dbrouter.DbRouter',)
 
 DATABASES = {
     'default': {
