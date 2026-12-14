@@ -2,7 +2,7 @@ from django.db import models
 from django.utils import timezone
 
 from apps.content.models.base import make_id_field, model
-from packages.core.lang import LANGUAGE_NAMES
+from packages.core.lang import LANGUAGE_LABELS
 
 
 @model(base=models.Model)
@@ -12,8 +12,8 @@ class Contact:
         db_table = 'contact'
     id = make_id_field()
     submitted_at = models.DateTimeField(auto_now_add=True)
-    ip = models.CharField('IP', max_length=45)
-    language = models.TextField(choices=LANGUAGE_NAMES)
+    ip_address = models.CharField('IP', max_length=45)
+    language = models.TextField(choices=LANGUAGE_LABELS)
     name = models.TextField()
     email = models.EmailField()
     comment = models.TextField()

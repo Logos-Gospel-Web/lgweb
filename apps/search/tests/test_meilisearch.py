@@ -17,7 +17,7 @@ def make_message(**overrides):
         'id': 'msg1',
         'title': {'tc': 'Title', 'sc': '標題'},
         'content': {'tc': '<p>tc</p>', 'sc': '<p>sc</p>'},
-        'publish': date(2026, 1, 1),
+        'publish_date': date(2026, 1, 1),
         'enabled': True,
     }
     values.update(overrides)
@@ -30,9 +30,9 @@ class MeilisearchTests(SimpleTestCase):
             patch.dict(os.environ, {'MEILI_URL': ''}),
             patch.object(meilisearch, '_send_request') as send,
         ):
-            services.meili_update_messages([make_message()])
-            services.meili_delete_messages(['msg1'])
-            result = services.meili_search(
+            services.index_messages([make_message()])
+            services.delete_indexed_messages(['msg1'])
+            result = services.search_messages(
                 'tc', 'keyword', datetime.now(tz=get_current_timezone()), 1, 20,
             )
 
@@ -49,14 +49,14 @@ class MeilisearchTests(SimpleTestCase):
         self.assertEqual(services._to_timestamp(date(2026, 1, 1)), expected)
 
     def test_draft_deletes_stale_documents(self):
-        message = make_message(publish=None)
+        message = make_message(publish_date=None)
         with (
             patch.dict(os.environ, {'MEILI_URL': 'http://meili'}),
-            patch.object(meilisearch, '_ensure_indexes', return_value=True),
-            patch.object(meilisearch, '_update_documents') as update,
-            patch.object(meilisearch, '_delete_documents') as delete,
+            patch.object(meilisearch, 'ensure_indexes_ready', return_value=True),
+            patch.object(meilisearch, 'update_documents') as update,
+            patch.object(meilisearch, 'delete_documents') as delete,
         ):
-            services.meili_update_messages([message])
+            services.index_messages([message])
 
         update.assert_not_called()
         self.assertEqual(delete.call_count, 2)
@@ -67,11 +67,11 @@ class MeilisearchTests(SimpleTestCase):
         message = make_message(title={'tc': 'Title', 'sc': ''})
         with (
             patch.dict(os.environ, {'MEILI_URL': 'http://meili'}),
-            patch.object(meilisearch, '_ensure_indexes', return_value=True),
-            patch.object(meilisearch, '_update_documents') as update,
-            patch.object(meilisearch, '_delete_documents') as delete,
+            patch.object(meilisearch, 'ensure_indexes_ready', return_value=True),
+            patch.object(meilisearch, 'update_documents') as update,
+            patch.object(meilisearch, 'delete_documents') as delete,
         ):
-            services.meili_update_messages([message])
+            services.index_messages([message])
 
         update.assert_called_once()
         lang, documents = update.call_args.args
@@ -82,8 +82,8 @@ class MeilisearchTests(SimpleTestCase):
     def test_extra_index_is_ignored(self):
         with (
             patch.dict(os.environ, {'MEILI_URL': 'http://meili'}),
-            patch.object(meilisearch, '_had_ensured_indexes_exist', False),
-            patch.object(meilisearch, '_list_indexes', return_value={
+            patch.object(meilisearch, '_indexes_ready', False),
+            patch.object(meilisearch, '_get_indexes_response', return_value={
                 'results': [{'uid': 'tc'}, {'uid': 'sc'}, {'uid': 'other'}],
             }),
             patch.object(meilisearch, '_create_index') as create,
@@ -95,8 +95,8 @@ class MeilisearchTests(SimpleTestCase):
     def test_missing_index_is_created(self):
         with (
             patch.dict(os.environ, {'MEILI_URL': 'http://meili'}),
-            patch.object(meilisearch, '_had_ensured_indexes_exist', False),
-            patch.object(meilisearch, '_list_indexes', return_value={
+            patch.object(meilisearch, '_indexes_ready', False),
+            patch.object(meilisearch, '_get_indexes_response', return_value={
                 'results': [{'uid': 'tc'}],
             }),
             patch.object(meilisearch, '_create_index', return_value=True) as create,
@@ -108,8 +108,8 @@ class MeilisearchTests(SimpleTestCase):
     def test_malformed_index_list(self):
         with (
             patch.dict(os.environ, {'MEILI_URL': 'http://meili'}),
-            patch.object(meilisearch, '_had_ensured_indexes_exist', False),
-            patch.object(meilisearch, '_list_indexes', return_value=None),
+            patch.object(meilisearch, '_indexes_ready', False),
+            patch.object(meilisearch, '_get_indexes_response', return_value=None),
             patch.object(meilisearch, '_create_index') as create,
         ):
             self.assertFalse(meilisearch._ensure_indexes_exist())
@@ -123,12 +123,12 @@ class MeilisearchTests(SimpleTestCase):
         with (
             patch.dict(os.environ, {'MEILI_URL': 'http://meili'}),
             patch('urllib.request.urlopen', side_effect=error),
-            patch.object(meilisearch, '_had_ensured_indexes_exist', True),
-            patch.object(meilisearch, '_had_ensured_configs', True),
+            patch.object(meilisearch, '_indexes_ready', True),
+            patch.object(meilisearch, '_indexes_configured', True),
         ):
             self.assertIsNone(meilisearch._send_request('GET', '/test'))
-            self.assertFalse(meilisearch._had_ensured_indexes_exist)
-            self.assertFalse(meilisearch._had_ensured_configs)
+            self.assertFalse(meilisearch._indexes_ready)
+            self.assertFalse(meilisearch._indexes_configured)
 
     def test_network_error_returns_none(self):
         with (
@@ -143,10 +143,10 @@ class MeilisearchTests(SimpleTestCase):
     def test_search_returns_empty_on_failure(self):
         with (
             patch.dict(os.environ, {'MEILI_URL': 'http://meili'}),
-            patch.object(meilisearch, '_ensure_indexes', return_value=True),
+            patch.object(meilisearch, 'ensure_indexes_ready', return_value=True),
             patch.object(meilisearch, '_send_request', return_value=None),
         ):
-            result = services.meili_search(
+            result = services.search_messages(
                 'tc', 'keyword', datetime.now(tz=get_current_timezone()), 1, 20,
             )
 
@@ -155,12 +155,12 @@ class MeilisearchTests(SimpleTestCase):
     def test_search_returns_empty_on_malformed_result(self):
         with (
             patch.dict(os.environ, {'MEILI_URL': 'http://meili'}),
-            patch.object(meilisearch, '_ensure_indexes', return_value=True),
+            patch.object(meilisearch, 'ensure_indexes_ready', return_value=True),
             patch.object(meilisearch, '_send_request', return_value={
                 'message': 'index not found',
             }),
         ):
-            result = services.meili_search(
+            result = services.search_messages(
                 'tc', 'keyword', datetime.now(tz=get_current_timezone()), 1, 20,
             )
 

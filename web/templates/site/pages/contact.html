@@ -44,7 +44,7 @@
             {% with error=errors.name %}
                 {% partial label %}
             {% endwith %}
-            <input class="contact__input--first" type="text" name="{{ keys.fake }}" size="50" maxlength="50" tabindex="-1">
+            <input class="contact__input--first" type="text" name="{{ keys.extra }}" size="50" maxlength="50" tabindex="-1">
             <input class="contact__input" type="text" name="{{ keys.name }}" size="50" maxlength="50" value="{{ values.name }}">
             {% translate '您的電郵地址' as label %}
             {% with error=errors.email %}

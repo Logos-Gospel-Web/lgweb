@@ -24,7 +24,7 @@ function lgwebButtonsAddButtonsToForm() {
     const footer = document.querySelector('.grp-submit-row > div')
     if (!footer) return
     const publishFields = document.querySelectorAll(
-        '#id_publish,[id^=id_children-][id$=-publish]',
+        '#id_publish_date,[id^=id_children-][id$=-publish_date]',
     )
     if (publishFields.length) {
         footer.appendChild(
@@ -35,10 +35,10 @@ function lgwebButtonsAddButtonsToForm() {
                 if (slug) {
                     form.append('slug', slug.value)
                 } else {
-                    const parent = document.querySelector('#id_parent')
+                    const topic = document.querySelector('#id_topic,[id^=id_children-][id$=-topic]')
                     const position = document.querySelector('#id_position')
-                    if (parent && position) {
-                        form.append('topic_id', parent.value)
+                    if (topic && position) {
+                        form.append('topic_id', topic.value)
                         form.append('position', position.value)
                     } else {
                         return

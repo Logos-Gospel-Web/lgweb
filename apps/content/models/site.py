@@ -1,23 +1,25 @@
 from django.db import models
 from django.db.models import Q
 
-from packages.core.lang import LANGUAGES, LANGUAGE_NAMES
+from packages.core.lang import LANGUAGES, LANGUAGE_LABELS
 from .base import (
-    WithTopicQuerySet,
+    WithPageRelationsQuerySet,
     make_id_field,
     model,
-    print_multilingual,
+    format_multilingual,
 )
 
 
 @model()
-class HomePage:
+class SiteLanguage:
     class Meta:
-        db_table = 'home_page'
-    language = models.TextField(primary_key=True, choices=LANGUAGE_NAMES)
+        db_table = 'site_language'
+        verbose_name = 'Home page'
+        verbose_name_plural = 'Home pages'
+    code = models.TextField(primary_key=True, choices=LANGUAGE_LABELS)
 
     def __str__(self):
-        return next(LANGUAGE_NAMES[lang] for lang in LANGUAGES if lang == self.language)
+        return next(LANGUAGE_LABELS[lang] for lang in LANGUAGES if lang == self.code)
 
 
 @model()
@@ -32,8 +34,8 @@ class Banner:
     image_480 = models.ImageField(upload_to='banner/image/', blank=True)
     image_720 = models.ImageField(upload_to='banner/image/', blank=True)
     hide_title = models.BooleanField('Hide Title', default=False)
-    font = models.FileField(upload_to='banner/font/', blank=True)
-    subfont = models.FileField(upload_to='banner/subfont/', blank=True)
+    font_file = models.FileField(upload_to='banner/font/', blank=True)
+    subset_font = models.FileField(upload_to='banner/subfont/', blank=True)
     font_size = models.IntegerField(default=28)
     letter_spacing = models.IntegerField(default=30)
     font_weight = models.IntegerField(default=700, choices=[(400, 'Normal'), (700, 'Bold')])
@@ -49,8 +51,8 @@ class Banner:
         return self.title
 
 
-class HomeBannerQuerySet(WithTopicQuerySet):
-    page_field = 'target_page'
+class HomeBannerQuerySet(WithPageRelationsQuerySet):
+    page_field = 'page'
 
 
 @model()
@@ -61,23 +63,23 @@ class HomeBanner:
         ordering = ['position']
         constraints = [
             models.UniqueConstraint(
-                fields=['language', 'position'],
-                name='app_homebanner_unique_language_position',
+                fields=['site_language', 'position'],
+                name='app_homebanner_unique_site_language_position',
             ),
         ]
 
     id = make_id_field()
-    language = models.ForeignKey('HomePage', on_delete=models.CASCADE)
+    site_language = models.ForeignKey('SiteLanguage', on_delete=models.CASCADE)
     position = models.PositiveSmallIntegerField()
-    publish = models.DateField('Publish at', blank=True, null=True)
+    publish_date = models.DateField('Publish at', blank=True, null=True)
     banner = models.ForeignKey('Banner', on_delete=models.CASCADE)
-    target_page = models.ForeignKey('Page', blank=True, null=True, on_delete=models.SET_NULL)
+    page = models.ForeignKey('Page', blank=True, null=True, on_delete=models.SET_NULL)
 
     def __str__(self):
         return f'Home Banner {self.position + 1}'
 
 
-class PromotionQuerySet(WithTopicQuerySet):
+class PromotionQuerySet(WithPageRelationsQuerySet):
     page_field = 'page'
 
 
@@ -89,14 +91,14 @@ class Promotion:
         ordering = ['position']
         constraints = [
             models.UniqueConstraint(
-                fields=['language', 'position'],
-                name='app_promotion_unique_language_position',
+                fields=['site_language', 'position'],
+                name='app_promotion_unique_site_language_position',
             ),
         ]
     id = make_id_field()
     position = models.PositiveSmallIntegerField()
-    publish = models.DateField('Publish at', blank=True, null=True)
-    language = models.ForeignKey('HomePage', on_delete=models.CASCADE)
+    publish_date = models.DateField('Publish at', blank=True, null=True)
+    site_language = models.ForeignKey('SiteLanguage', on_delete=models.CASCADE)
     image = models.ImageField('Image', upload_to='promotion/image/')
     alt = models.TextField('Image Hint', blank=True)
     title = models.TextField('Title')
@@ -107,12 +109,12 @@ class Promotion:
         return self.title
 
 
-class MenuQuerySet(WithTopicQuerySet):
+class MenuQuerySet(WithPageRelationsQuerySet):
     page_field = 'page'
 
-    def filter_disabled_item(self, now, include_null=False):
-        query = self.with_topic().filter(enabled=True, publish__lte=now)
-        q = {f'{self.page_field}__enabled': True, f'{self.page_field}__publish__lte': now}
+    def filter_visible_items(self, now, include_null=False):
+        query = self.select_topic_relations().filter(enabled=True, publish_date__lte=now)
+        q = {f'{self.page_field}__enabled': True, f'{self.page_field}__publish_date__lte': now}
         if include_null:
             return query.filter(Q(**{f'{self.page_field}__isnull': True}) | Q(**q))
         return query.filter(**q)
@@ -127,12 +129,12 @@ class MenuItem:
     id = make_id_field()
     position = models.PositiveSmallIntegerField()
     enabled = models.BooleanField('Enabled', default=True)
-    publish = models.DateField('Publish at', blank=True, null=True)
+    publish_date = models.DateField('Publish at', blank=True, null=True)
     page = models.ForeignKey('Page', blank=True, null=True, on_delete=models.SET_NULL)
     title = lambda _: models.TextField('Title')
 
     def __str__(self):
-        return print_multilingual(self, 'title')
+        return format_multilingual(self, 'title')
 
 
 @model(base=MenuItem)

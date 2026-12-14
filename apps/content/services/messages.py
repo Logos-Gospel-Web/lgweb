@@ -1,14 +1,14 @@
-from packages.core.lang import with_lang
+from packages.core.lang import localized_field_name
 from ..models import Message
 
-def get_messages(lang, now, with_parent=True):
+def get_messages(lang, now, require_visible_topic=True):
     res = Message.objects\
-            .filter(enabled=True, publish__lte=now)\
-            .exclude(**{ with_lang('title', lang): '' })
+            .filter(enabled=True, publish_date__lte=now)\
+            .exclude(**{ localized_field_name('title', lang): '' })
 
-    if with_parent:
-        return res.select_related('parent')\
-            .filter(parent__enabled=True, parent__publish__lte=now)\
-            .exclude(**{ with_lang('parent__title', lang): '' })
+    if require_visible_topic:
+        return res.select_related('topic')\
+            .filter(topic__enabled=True, topic__publish_date__lte=now)\
+            .exclude(**{ localized_field_name('topic__title', lang): '' })
 
     return res

@@ -5,11 +5,11 @@ from apps.content.services.author import format_author
 from apps.content.services.messages import get_messages
 from apps.content.selectors.pages import get_message
 from packages.core.http.cache import use_cache
-from packages.core.http.context import RequestContext, NotFound, with_context, make_title
+from packages.core.http.context import SiteContext, RouteNotFoundError, with_site_context, format_page_title
 from packages.core.lang import Language
 
 
-def get_breadcrumb(topic, menu, lang):
+def build_breadcrumb(topic, menu, lang):
     from django.urls import reverse
     from django.utils.translation import gettext as _
 
@@ -28,9 +28,9 @@ def get_breadcrumb(topic, menu, lang):
     return breadcrumb
 
 
-def get_sidebar(topic):
-    children = topic.children.all()
-    if topic.is_blog:
+def build_sidebar(topic):
+    children = topic.messages.all()
+    if topic.use_blog_layout:
         children = children[::-1]
 
     return {
@@ -39,29 +39,29 @@ def get_sidebar(topic):
     }
 
 
-@with_context()
+@with_site_context()
 @use_cache()
-def message(request: HttpRequest, context: RequestContext, lang: Language, slug, pos) -> HttpResponse:
-    if len(pos) == 2:
+def message(request: HttpRequest, context: SiteContext, lang: Language, slug, number) -> HttpResponse:
+    if len(number) == 2:
         try:
-            position = int(pos) - 1
+            position = int(number) - 1
         except ValueError:
-            raise NotFound()
+            raise RouteNotFoundError()
     else:
-        raise NotFound()
+        raise RouteNotFoundError()
     now = context.now
-    page = get_message(slug, position, lang, now)
-    breadcrumb = get_breadcrumb(page.parent, context.menu, lang)
-    sidebar = get_sidebar(page.parent)
-    banner = page.banner[lang]
-    raw_author: str = page.author[lang]
-    author_format: str = page.parent.message_author_format[lang]
+    message_obj = get_message(slug, position, lang, now)
+    breadcrumb = build_breadcrumb(message_obj.topic, context.menu, lang)
+    sidebar = build_sidebar(message_obj.topic)
+    banner = message_obj.banner[lang]
+    raw_author: str = message_obj.author[lang]
+    author_format: str = message_obj.topic.message_author_format[lang]
     author = format_author(raw_author, author_format)
     return render(request, 'site/pages/message.html', {
-        **context.asdict(),
-        'title': make_title(page.title[lang]),
-        'fonts': [banner.subfont] if banner and banner.subfont and not banner.hide_title else None,
-        'message': page,
+        **context.to_dict(),
+        'title': format_page_title(message_obj.title[lang]),
+        'fonts': [banner.subset_font] if banner and banner.subset_font and not banner.hide_title else None,
+        'message': message_obj,
         'author': author,
         'breadcrumb': breadcrumb,
         'sidebar': sidebar,

@@ -1,13 +1,13 @@
 from django.urls import reverse
 from django.utils import translation
-from packages.core.lang import to_lang
+from packages.core.lang import from_locale
 
-def topic_link(slug, language=None):
-    if language is None:
-        language = to_lang(translation.get_language())
-    return reverse('topic', args=(language, slug))
+def build_topic_path(topic_slug, lang=None):
+    if lang is None:
+        lang = from_locale(translation.get_language())
+    return reverse('topic', args=(lang, topic_slug))
 
-def message_link(slug, position, language=None):
-    if language is None:
-        language = to_lang(translation.get_language())
-    return reverse('message', args=(language, slug, str(position + 1).zfill(2)))
+def build_message_path(topic_slug, position, lang=None):
+    if lang is None:
+        lang = from_locale(translation.get_language())
+    return reverse('message', args=(lang, topic_slug, str(position + 1).zfill(2)))

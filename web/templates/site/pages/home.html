@@ -9,7 +9,7 @@
 <div class="slideshow">
     {% for banner in banners %}
         <div class="slideshow__item">
-            {% include '../components/banner.html' with banner=banner.banner link=banner.target_page|page_link %}
+            {% include '../components/banner.html' with banner=banner.banner link=banner.page|page_link %}
         </div>
     {% endfor %}
 </div>
@@ -19,14 +19,14 @@
 {% partialdef latest_row %}
 <a class="latest__row" href="{{ msg|page_link }}{{ url_suffix }}">
     <div class="latest__date">
-        <span class="latest__date-part">{{ msg.publish|date:'Y' }}<span class="latest__date-label">年</span></span>
-        <span class="latest__date-part">{{ msg.publish|date:'n' }}月</span>
+        <span class="latest__date-part">{{ msg.publish_date|date:'Y' }}<span class="latest__date-label">年</span></span>
+        <span class="latest__date-part">{{ msg.publish_date|date:'n' }}月</span>
     </div>
     <div class="latest__divider"></div>
     <div class="latest__message">
         <div class="latest__message-inner">
             <div class="latest__title">{% localize msg.title %}</div>
-            <div class="latest__topic">{% localize msg.parent.title %}</div>
+            <div class="latest__topic">{% localize msg.topic.title %}</div>
         </div>
     </div>
     <div class="icon latest__arrow"></div>

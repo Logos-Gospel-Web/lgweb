@@ -6,31 +6,31 @@ from apps.content.models import Topic
 from apps.content.selectors.pages import get_topic_by_slug
 from apps.content.services.messages import get_messages
 from packages.core.http.cache import use_cache
-from packages.core.http.context import RequestContext, with_context, make_title
-from packages.core.lang import Language, with_lang
+from packages.core.http.context import SiteContext, with_site_context, format_page_title
+from packages.core.lang import Language
 
 
-@with_context()
+@with_site_context()
 @use_cache()
-def topic(request: HttpRequest, context: RequestContext, lang: Language, slug):
-    page = get_topic_by_slug(slug, lang, context.now)
-    template = 'blog.html' if page.is_blog else 'topic.html'
-    children = page.children.all()
-    has_audio = next((True for x in children if x.audio[lang] or x.audio_all), False)
+def topic(request: HttpRequest, context: SiteContext, lang: Language, slug):
+    topic_obj = get_topic_by_slug(slug, lang, context.now)
+    template_name = 'blog.html' if topic_obj.use_blog_layout else 'topic.html'
+    children = topic_obj.messages.all()
+    has_audio = next((True for x in children if x.audio[lang] or x.audio_shared), False)
 
     sidebar = None
-    if page.is_blog:
+    if topic_obj.use_blog_layout:
         sidebar = {
-            'topic': page,
+            'topic': topic_obj,
             'children': children[::-1],
         }
-    banner = page.banner[lang]
-    return render(request, f'site/pages/{template}', {
-        **context.asdict(),
-        'title': make_title(page.title[lang]),
-        'fonts': [banner.subfont] if banner and banner.subfont and not banner.hide_title else None,
-        'topic': page,
-        'author_label': page.message_author_label[lang],
+    banner = topic_obj.banner[lang]
+    return render(request, f'site/pages/{template_name}', {
+        **context.to_dict(),
+        'title': format_page_title(topic_obj.title[lang]),
+        'fonts': [banner.subset_font] if banner and banner.subset_font and not banner.hide_title else None,
+        'topic': topic_obj,
+        'author_label': topic_obj.message_author_label[lang],
         'has_audio': has_audio,
         'sidebar': sidebar,
         'topic_children': children,
