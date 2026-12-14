@@ -13,7 +13,7 @@ class MessageModelTests(TestCase):
         self.env.start()
         self.addCleanup(self.env.stop)
 
-        self.purge = patch('app.models.purge_cache')
+        self.purge = patch('app.signals.purge_cache')
         self.purge.start()
         self.addCleanup(self.purge.stop)
 
@@ -63,8 +63,8 @@ class MessageModelTests(TestCase):
         message = self.make_message(topic, content_tc='<p>old</p>')
 
         with (
-            patch('app.models.is_meili_enabled', return_value=True),
-            patch('app.models.meili_update_messages') as update,
+            patch('app.signals.is_meili_enabled', return_value=True),
+            patch('app.signals.meili_update_messages') as update,
         ):
             Message.objects.filter(pk=message.pk).update(
                 content_tc='<p>new</p>',
@@ -80,8 +80,8 @@ class MessageModelTests(TestCase):
         message.content_tc = '<p>new</p>'
 
         with (
-            patch('app.models.is_meili_enabled', return_value=True),
-            patch('app.models.meili_update_messages') as update,
+            patch('app.signals.is_meili_enabled', return_value=True),
+            patch('app.signals.meili_update_messages') as update,
         ):
             Message.objects.bulk_update([message], ['content_tc'])
 
@@ -96,7 +96,7 @@ class UniqueConstraintTests(TestCase):
         self.env.start()
         self.addCleanup(self.env.stop)
 
-        self.purge = patch('app.models.purge_cache')
+        self.purge = patch('app.signals.purge_cache')
         self.purge.start()
         self.addCleanup(self.purge.stop)
 

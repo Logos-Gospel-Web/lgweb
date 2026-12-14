@@ -3,29 +3,31 @@ from django.db.models import Q
 from django.utils import timezone
 import ulid
 
-from .services.meilisearch import is_meili_enabled, meili_update_messages
-from .services.purge import purge_cache
+from packages.core.events import cache_invalidation_requested, messages_changed
 from packages.core.lang import LANGUAGES, LANGUAGE_NAMES, with_lang
+
+def _request_cache_invalidation(model):
+    cache_invalidation_requested.send(sender=model)
 
 class CacheInvalidationQuerySet(models.QuerySet):
     def update(self, *args, **kwargs):
         result = super().update(*args, **kwargs)
-        purge_cache()
+        _request_cache_invalidation(self.model)
         return result
 
     def delete(self, *args, **kwargs):
         result = super().delete(*args, **kwargs)
-        purge_cache()
+        _request_cache_invalidation(self.model)
         return result
 
     def bulk_create(self, *args, **kwargs):
         result = super().bulk_create(*args, **kwargs)
-        purge_cache()
+        _request_cache_invalidation(self.model)
         return result
 
     def bulk_update(self, *args, **kwargs):
         result = super().bulk_update(*args, **kwargs)
-        purge_cache()
+        _request_cache_invalidation(self.model)
         return result
 
 class CacheInvalidationModel(models.Model):
@@ -36,11 +38,11 @@ class CacheInvalidationModel(models.Model):
 
     def save(self, *args, **kwargs):
         super().save(*args, **kwargs)
-        purge_cache()
+        _request_cache_invalidation(self.__class__)
 
     def delete(self, *args, **kwargs):
         super().delete(*args, **kwargs)
-        purge_cache()
+        _request_cache_invalidation(self.__class__)
 
 def make_id():
     return ulid.new().str
@@ -232,20 +234,10 @@ class Page:
         return f'({self.type.title()}) {print_multilingual(self, "title")}'
 
 class MessageQuerySet(CacheInvalidationQuerySet):
-    def _sync_meili(self, ids):
-        if not is_meili_enabled():
-            return
-
-        ids = [id for id in ids if id]
-        if not ids:
-            return
-
-        meili_update_messages(self.model.objects.filter(pk__in=ids))
-
     def update(self, *args, **kwargs):
         ids = list(self.values_list('pk', flat=True))
         result = super().update(*args, **kwargs)
-        self._sync_meili(ids)
+        messages_changed.send(sender=self.model, ids=ids)
         return result
 
 @model(multilingual=['prefix', 'document', 'audio', 'content'], base=Page)
