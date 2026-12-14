@@ -81,9 +81,7 @@ $latest-border-radius: 12px;
         background-color: theme("secondary-bg");
 
         .latest__title {
-            color: theme("link-hover");
-            text-decoration: underline;
-            text-underline-offset: .2em;
+            @include link.link-style(theme("link-hover"));
         }
     }
 }
