@@ -5,7 +5,7 @@ import reactHooks from 'eslint-plugin-react-hooks'
 import { defineConfig } from 'eslint/config'
 import prettier from 'eslint-plugin-prettier/recommended'
 
-const browserFiles = ['app/**', 'assets/scripts/**']
+const browserFiles = ['web/static/**', 'assets/scripts/**']
 
 /** @type {import('eslint').Linter.Config} */
 export default defineConfig(

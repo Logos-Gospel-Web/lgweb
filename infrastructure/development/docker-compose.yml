@@ -23,7 +23,7 @@ services:
             - GOATCOUNTER_HOSTNAME=:8002
             - CACHE_CONTROL=max-age=60
         volumes:
-            - ../../server/Caddyfile:/etc/caddy/Caddyfile
+            - ../../deploy/Caddyfile:/etc/caddy/Caddyfile
             - compiled:/public/
             - caddy_data:/data/
 

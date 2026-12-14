@@ -4,10 +4,11 @@ import django
 from django.conf import settings
 from django.template.loader import get_template
 from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from packages.core.lang import LANGUAGES
 import hashlib
 import json
-import sys
 
 _templates = [
     'site/prerendered/base_head.html',

@@ -34,7 +34,7 @@ jobs:
         shell: sh
         run: |
           docker compose pull
-          docker compose run --rm --no-deps cron ./server/migrations
+          docker compose run --rm --no-deps cron ./deploy/migrations
           docker compose up -d --remove-orphans
         env:
           ALLOWED_HOSTS: "${{ vars.ALLOWED_HOSTS }}"

@@ -53,19 +53,20 @@ ENV STATIC_ROOT=/static
 RUN apk add --no-cache 'cairo'
 
 COPY --parents \
-    --exclude=app/migrations/ \
-    --exclude=app/management/ \
-    manage.py prerender.py project locales app /lgweb/
+    --exclude=apps/content/migrations/ \
+    --exclude=apps/ops/management/ \
+    --exclude=apps/search/management/ \
+    manage.py scripts/prerender.py project locales apps packages web /lgweb/
 
 RUN python manage.py collectstatic --no-input &&\
     python manage.py compilemessages &&\
-    rm -rf /lgweb/app/static
+    rm -rf /lgweb/web/static
 
 COPY --from=compiler /compiled/manifest.json /manifest.json
 
-RUN python prerender.py --base=/lgweb/app/templates --output=/prerendered --manifest=/manifest.json &&\
-    rm -f /lgweb/prerender.py &&\
-    rm -rf /lgweb/app/templates/favicons
+RUN python scripts/prerender.py --base=/lgweb/web/templates --output=/prerendered --manifest=/manifest.json &&\
+    rm -f /lgweb/scripts/prerender.py &&\
+    rm -rf /lgweb/web/templates/favicons
 
 # ========================================
 
@@ -79,11 +80,12 @@ CMD [ "gunicorn", "--bind", "0.0.0.0:8000", "project.wsgi:application",  "--capt
 
 FROM base AS cron
 
-COPY --chmod=600 server/crontab /etc/crontabs/root
-COPY --chmod=700 server/cron /cron
+COPY --chmod=600 deploy/crontab /etc/crontabs/root
+COPY --chmod=700 deploy/cron /cron
 COPY --from=preprocessor /lgweb /lgweb
-COPY --parents app/management app/migrations /lgweb/
-COPY --parents --chmod=700 server/migrations /lgweb/
+COPY --parents apps/content/migrations /lgweb/
+COPY --parents apps/ops/management apps/search/management /lgweb/
+COPY --parents --chmod=700 deploy/migrations /lgweb/
 
 CMD [ "crond", "-f", "-d", "6" ]
 
@@ -93,7 +95,7 @@ FROM caddy:2.11-alpine AS server
 
 ENV CACHE_CONTROL='max-age=3600'
 
-COPY server/Caddyfile /etc/caddy/Caddyfile
+COPY deploy/Caddyfile /etc/caddy/Caddyfile
 COPY public /public
 COPY --from=preprocessor /static /public/static
 COPY --from=preprocessor /prerendered /public
