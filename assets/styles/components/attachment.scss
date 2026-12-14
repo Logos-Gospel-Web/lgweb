@@ -2,7 +2,7 @@
 @use "../variables" as *;
 
 .attachment {
-    color: color("link");
+    color: theme("link");
     display: inline-block;
     padding: .15em .5em;
     border-radius: .4em;

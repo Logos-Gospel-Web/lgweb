@@ -48,7 +48,7 @@
 
 .sidebar__content {
     width: inherit;
-    border-left: 2px solid color("primary");
+    border-left: 2px solid theme("primary");
 }
 
 .sidebar__header {
@@ -71,6 +71,6 @@
 
 .sidebar__item--active {
     font-weight: bold;
-    background-color: color("primary-light");
+    background-color: theme("primary-light");
     border-radius: 0 99px 99px 0;
 }

@@ -18,17 +18,17 @@
     }
 
     & > thead {
-        background-color: color("highlight-bg");
+        background-color: theme("highlight-bg");
         font-weight: 700;
     }
 
     & > tbody > tr {
         &:nth-child(odd) {
-            background-color: color("white");
+            background-color: theme("white");
         }
 
         &:nth-child(even) {
-            background-color: color("gray");
+            background-color: theme("gray");
         }
 
         & > td:first-child {

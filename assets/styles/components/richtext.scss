@@ -18,7 +18,7 @@ $name: 'richtext' !default;
         text-align: center;
         letter-spacing: .2em;
         margin-left: .2em;
-        color: color("highlight");
+        color: theme("highlight");
         font-weight: 700;
 
         &::after, &::before {
@@ -43,7 +43,7 @@ $name: 'richtext' !default;
         font-weight: 700;
         margin-top: 2em;
         font-size: 1.3em;
-        border-left: .15em solid color("primary");
+        border-left: .15em solid theme("primary");
         padding-left: .4em;
     }
 

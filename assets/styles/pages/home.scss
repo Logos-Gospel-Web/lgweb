@@ -21,7 +21,7 @@
 }
 
 .home__title {
-    color: color("secondary");
+    color: theme("secondary");
     padding: 24px 0.2em 12px 0.5em;
     font-weight: 700;
     text-align: center;
@@ -48,11 +48,11 @@ $latest-border-radius: 12px;
     display: table-row;
 
     &:nth-child(odd) {
-        background-color: color("white");
+        background-color: theme("white");
     }
 
     &:nth-child(even) {
-        background-color: color("gray");
+        background-color: theme("gray");
     }
 
     &+& > * {
@@ -78,10 +78,10 @@ $latest-border-radius: 12px;
     }
 
     &:hover {
-        background-color: color("secondary-bg");
+        background-color: theme("secondary-bg");
 
         .latest__title {
-            color: color("link-hover");
+            color: theme("link-hover");
             text-decoration: underline;
             text-underline-offset: .2em;
         }
@@ -93,7 +93,7 @@ $latest-border-radius: 12px;
     display: table-cell;
     padding: 8px 12px;
     white-space: nowrap;
-    color: color("primary");
+    color: theme("primary");
     font-weight: 700;
     text-align: center;
 }
@@ -102,7 +102,7 @@ $latest-border-radius: 12px;
     display: table-cell;
     min-width: 2px;
     padding: 8px 0;
-    background-color: color("secondary");
+    background-color: theme("secondary");
     background-clip: content-box;
 }
 
@@ -188,7 +188,7 @@ $latest-border-radius: 12px;
     @extend .inline-block-fix;
 
     &:hover {
-        background-color: color("secondary-bg");
+        background-color: theme("secondary-bg");
         .promo__image {
             transform: scale(1.1);
             opacity: 0.7;
@@ -237,7 +237,7 @@ $latest-border-radius: 12px;
 }
 
 .promo__title {
-    color: color("secondary");
+    color: theme("secondary");
     font-size: 1.1em;
 }
 

@@ -1,7 +1,7 @@
 @use "./variables" as *;
 
 .link {
-    color: color("link");
+    color: theme("link");
     text-decoration: underline;
     text-underline-offset: .2em;
 }
@@ -15,7 +15,7 @@
 .link,
 .link--hover {
     &:hover {
-        color: color("link-hover");
+        color: theme("link-hover");
         text-decoration: underline;
         text-underline-offset: .2em;
     }

@@ -12,8 +12,8 @@
     font-size: 24px;
     padding: 0 4px;
     border-radius: 24px;
-    color: color("primary");
-    background-color: color("white");
+    color: theme("primary");
+    background-color: theme("white");
     box-shadow: shadow(3);
     max-width: 48px;
     direction: rtl;
@@ -87,7 +87,7 @@
 }
 
 .fontsize {
-    background-color: color("gray");
+    background-color: theme("gray");
     text-align: center;
     position: fixed;
     width: 196px;
@@ -130,7 +130,7 @@
         height: 20px;
         right: -10px;
         top: -5px;
-        background-color: color("primary");
+        background-color: theme("primary");
         border-radius: 100%;
         box-shadow: shadow(2);
     }
@@ -143,7 +143,7 @@
     height: 28px;
     line-height: 28px;
     cursor: pointer;
-    color: color("primary")
+    color: theme("primary")
 }
 
 .fontsize__button--plus {
