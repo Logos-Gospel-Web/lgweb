@@ -4,6 +4,7 @@
     header -Via
     header -Age
     header -Expires
+    encode
     @GET method GET
     @NOT_GET not method GET
     header @GET Cache-Control {$CACHE_CONTROL} {
