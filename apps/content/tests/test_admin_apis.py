@@ -21,22 +21,22 @@ class EditUrlApiTests(TestCase):
 
     def make_topic(self, slug='topic'):
         return Topic.objects.create(
-            type='topic',
+            content_type='topic',
             slug=slug,
-            is_blog=False,
+            use_blog_layout=False,
             title_tc='Topic',
             title_sc='Topic',
-            publish=date(2020, 1, 1),
+            publish_date=date(2020, 1, 1),
         )
 
     def make_message(self, topic, position=0):
         return Message.objects.create(
-            type='message',
-            parent=topic,
+            content_type='message',
+            topic=topic,
             position=position,
             title_tc='Message',
             title_sc='Message',
-            publish=date(2020, 1, 1),
+            publish_date=date(2020, 1, 1),
         )
 
     def login(self, *, staff):
@@ -70,7 +70,7 @@ class EditUrlApiTests(TestCase):
 
         self.assertEqual(
             response.json()['url'],
-            reverse('admin:app_homepage_change', args=['tc']),
+            reverse('admin:app_sitelanguage_change', args=['tc']),
         )
 
     def test_topic_edit_url(self):

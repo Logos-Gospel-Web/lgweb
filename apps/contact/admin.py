@@ -5,7 +5,7 @@ from apps.contact.models import Contact
 
 @admin.register(Contact)
 class ContactAdmin(admin.ModelAdmin):
-    fields = ['name', 'email', 'comment', 'submitted_at', 'language', 'ip']
+    fields = ['name', 'email', 'comment', 'submitted_at', 'language', 'ip_address']
     def has_add_permission(self, request, obj=None):
         return False
 

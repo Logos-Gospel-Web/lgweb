@@ -1,8 +1,8 @@
 from fontTools import subset
 
-def make_subfont(font_path, output_path, text):
+def create_font_subset(font_path, output_path, characters):
     subsetter = subset.Subsetter()
-    subsetter.populate(text=text)
+    subsetter.populate(text=characters)
     font = subset.load_font(font_path, subset.Options())
     subsetter.subset(font)
     font.save(output_path)

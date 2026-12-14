@@ -2,25 +2,25 @@ from django.db.models import Prefetch
 
 from apps.content.models import Topic
 from apps.content.services.messages import get_messages
-from packages.core.lang import with_lang
+from packages.core.lang import localized_field_name
 
 
 def get_topic_by_slug(slug, lang, now, with_children=True):
     res = Topic.objects\
-        .exclude(**{with_lang('title', lang): ''})
+        .exclude(**{localized_field_name('title', lang): ''})
 
     if with_children:
-        msgs = get_messages(lang, now, with_parent=False)
-        res = res.prefetch_related(Prefetch('children', queryset=msgs))
+        msgs = get_messages(lang, now, require_visible_topic=False)
+        res = res.prefetch_related(Prefetch('messages', queryset=msgs))
 
-    return res.get(slug=slug, enabled=True, publish__lte=now)
+    return res.get(slug=slug, enabled=True, publish_date__lte=now)
 
 
-def get_message(slug, position, lang, now):
+def get_message(topic_slug, position, lang, now):
     return get_messages(lang, now)\
         .prefetch_related(
             Prefetch(
-                'parent__children',
-                queryset=get_messages(lang, now, with_parent=False))
+                'topic__messages',
+                queryset=get_messages(lang, now, require_visible_topic=False))
         )\
-        .get(parent__slug=slug, position=position)
+        .get(topic__slug=topic_slug, position=position)

@@ -1,7 +1,7 @@
 from django import template
 from django.urls import reverse, resolve
 
-from ..services.links import topic_link, message_link
+from ..services.links import build_topic_path, build_message_path
 
 register = template.Library()
 
@@ -9,10 +9,10 @@ register = template.Library()
 def page_link(page, slug=None):
     if page is None:
         return None
-    if page.type == 'topic':
-        return topic_link(slug or page.topic.slug)
-    elif page.type == 'message':
-        return message_link(slug or page.message.parent.slug, page.message.position)
+    if page.content_type == 'topic':
+        return build_topic_path(slug or page.topic_page.slug)
+    elif page.content_type == 'message':
+        return build_message_path(slug or page.message_page.topic.slug, page.message_page.position)
     return None
 
 _SWITCH_LANGUAGE = {

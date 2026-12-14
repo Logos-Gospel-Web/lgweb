@@ -4,7 +4,7 @@ type Language = Literal['tc', 'sc']
 
 LANGUAGES = ('tc', 'sc')
 
-LANGUAGE_NAMES = {
+LANGUAGE_LABELS = {
     'tc': '繁體',
     'sc': '简体',
 }
@@ -32,11 +32,11 @@ def to_locale(lang: Language) -> str:
 def to_lang_tag(lang: Language) -> str:
     return _TO_LANG_TAG[lang]
 
-def to_lang(locale: str) -> Language:
+def from_locale(locale: str) -> Language:
     return _FROM_LOCALE[locale]
 
-def with_lang(field: str, lang: Language):
+def localized_field_name(field: str, lang: Language):
     return f'{field}_{lang}'
 
-def is_valid_language(language: str) -> bool:
-    return language in LANGUAGES
+def is_valid_language(lang: str) -> bool:
+    return lang in LANGUAGES

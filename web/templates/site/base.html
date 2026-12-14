@@ -10,7 +10,7 @@
     <link rel="canonical" href="{{ full_url }}">
     {% include './prerendered/base_head.html' %}
     {% include './components/banner_style.html' %}
-    {% if head_inject %}{{ head_inject|safe }}{% endif %}
+    {% if head_injection_html %}{{ head_injection_html|safe }}{% endif %}
 </head>
 <body>
     <div id="app">

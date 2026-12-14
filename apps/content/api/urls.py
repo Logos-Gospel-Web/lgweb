@@ -1,6 +1,6 @@
 from django.urls import path
 
-from .admin import (
+from .endpoints import (
     copy_doc_api,
     edit_url_api,
     get_preview_link,

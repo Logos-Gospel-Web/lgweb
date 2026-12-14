@@ -11,8 +11,8 @@ def banner_text_style(banner):
     style += f'text-shadow:{banner.shadow_x / 100}em {banner.shadow_y / 100}em {banner.shadow_blur / 100}em {banner.shadow_color};'
     style += f'padding:0.2em {max(50 - banner.letter_spacing, 0) / 100}em 0.2em {max(banner.letter_spacing, 50) / 100}em;'
     style += f'letter-spacing:{banner.letter_spacing / 100}em;'
-    if banner.subfont:
-        style += f'font-family:{font_name(banner.subfont)},-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;'
+    if banner.subset_font:
+        style += f'font-family:{font_name(banner.subset_font)},-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;'
     return style[:-1]
 
 @register.filter

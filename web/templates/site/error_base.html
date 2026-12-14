@@ -8,7 +8,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}{% endblock %} | {% translate '聖道福音網' %} Logos Gospel Web</title>
     {% include './prerendered/error_head.html' %}
-    {% if head_inject %}{{ head_inject|safe }}{% endif %}
+    {% if head_injection_html %}{{ head_injection_html|safe }}{% endif %}
 </head>
 <body>
     <div class="error">

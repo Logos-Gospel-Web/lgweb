@@ -6,7 +6,7 @@ from django.test import TestCase
 from django.utils.timezone import get_current_timezone
 
 from ..models import (
-    Banner, ChildMenuItem, HomeBanner, HomePage, ParentMenuItem, Promotion, Topic,
+    Banner, ChildMenuItem, HomeBanner, ParentMenuItem, Promotion, SiteLanguage, Topic,
 )
 from ..selectors.home import get_home_banners, get_promotions
 
@@ -25,8 +25,8 @@ class PublishSchedulingTests(TestCase):
 
     def make_topic(self, slug='topic'):
         return Topic.objects.create(
-            type='topic', slug=slug, is_blog=False,
-            publish=date(2016, 1, 1),
+            content_type='topic', slug=slug, use_blog_layout=False,
+            publish_date=date(2016, 1, 1),
         )
 
     def make_banner(self):
@@ -34,17 +34,17 @@ class PublishSchedulingTests(TestCase):
 
     def make_home_banner(self, publish, position=0, language='tc'):
         return HomeBanner.objects.create(
-            language=HomePage.objects.get(pk=language),
+            site_language=SiteLanguage.objects.get(pk=language),
             position=position,
-            publish=publish,
+            publish_date=publish,
             banner=self.make_banner(),
         )
 
     def make_promotion(self, publish, position=0):
         return Promotion.objects.create(
-            language=HomePage.objects.get(pk='tc'),
+            site_language=SiteLanguage.objects.get(pk='tc'),
             position=position,
-            publish=publish,
+            publish_date=publish,
             image='promotion/image/promotion.png',
             title='Title',
             description='Description',
@@ -53,13 +53,13 @@ class PublishSchedulingTests(TestCase):
 
     def make_parent_menu(self, publish, position=0):
         return ParentMenuItem.objects.create(
-            position=position, title_tc='Title', title_sc='Title', publish=publish,
+            position=position, title_tc='Title', title_sc='Title', publish_date=publish,
         )
 
     def make_child_menu(self, parent, publish, position=0):
         return ChildMenuItem.objects.create(
             parent=parent, position=position, title_tc='Title', title_sc='Title',
-            publish=publish, page=self.make_topic(f'topic-{publish}-{position}'),
+            publish_date=publish, page=self.make_topic(f'topic-{publish}-{position}'),
         )
 
     def test_home_banner_appears_on_publish_date(self):
@@ -99,7 +99,7 @@ class PublishSchedulingTests(TestCase):
         hidden = self.make_parent_menu(date(2026, 12, 1), position=1)
         draft = self.make_parent_menu(None, position=2)
 
-        result = list(ParentMenuItem.objects.filter_disabled_item(self.now, True))
+        result = list(ParentMenuItem.objects.filter_visible_items(self.now, True))
 
         self.assertIn(visible, result)
         self.assertNotIn(hidden, result)
@@ -111,7 +111,7 @@ class PublishSchedulingTests(TestCase):
         hidden = self.make_child_menu(parent, date(2026, 12, 1), position=1)
         draft = self.make_child_menu(parent, None, position=2)
 
-        result = list(ChildMenuItem.objects.filter_disabled_item(self.now, False))
+        result = list(ChildMenuItem.objects.filter_visible_items(self.now, False))
 
         self.assertIn(visible, result)
         self.assertNotIn(hidden, result)

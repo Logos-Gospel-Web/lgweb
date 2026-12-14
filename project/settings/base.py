@@ -136,7 +136,7 @@ if environ.get('ERROR_LOG_FILE'):
 # Database
 # https://docs.djangoproject.com/en/4.1/ref/settings/#databases
 
-DATABASE_ROUTERS = ('apps.contact.dbrouter.DbRouter',)
+DATABASE_ROUTERS = ('apps.contact.dbrouter.ContactDbRouter',)
 
 DATABASES = {
     'default': {

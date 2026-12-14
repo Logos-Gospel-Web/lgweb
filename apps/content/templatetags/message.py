@@ -1,12 +1,12 @@
 from django import template
 from django.utils import translation
-from packages.core.lang import to_lang
+from packages.core.lang import from_locale
 
 register = template.Library()
 
 @register.filter
-def is_new(message, now):
-    return message.is_new(now)
+def is_published_this_month(message, now):
+    return message.is_published_this_month(now)
 
 @register.filter
 def display_prefix(message, lang):
@@ -24,15 +24,15 @@ def _to_dl_url(file):
 
 @register.filter
 def audio(message):
-    return _to_url(message.audio[to_lang(translation.get_language())] or message.audio_all)
+    return _to_url(message.audio[from_locale(translation.get_language())] or message.audio_shared)
 
 @register.filter
 def audio_dl(message):
-    return _to_dl_url(message.audio[to_lang(translation.get_language())] or message.audio_all)
+    return _to_dl_url(message.audio[from_locale(translation.get_language())] or message.audio_shared)
 
 @register.filter
 def document_dl(message):
-    return _to_dl_url(message.document[to_lang(translation.get_language())])
+    return _to_dl_url(message.document[from_locale(translation.get_language())])
 
 @register.filter
 def preview(content: str):

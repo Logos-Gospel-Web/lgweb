@@ -2,9 +2,9 @@ import threading
 from functools import wraps
 from typing import Callable, Any
 
-def debounce(wait_sec: float) -> Callable:
+def debounce(wait_seconds: float) -> Callable:
     """
-    Decorator that delays a function's execution until after 'wait_sec'
+    Decorator that delays a function's execution until after 'wait_seconds'
     seconds have elapsed since the last time it was invoked.
     """
     def decorator(func: Callable) -> Callable:
@@ -20,7 +20,7 @@ def debounce(wait_sec: float) -> Callable:
                 timer.cancel()
 
             # Schedule the function to run after the quiet period
-            timer = threading.Timer(wait_sec, func, args=args, kwargs=kwargs)
+            timer = threading.Timer(wait_seconds, func, args=args, kwargs=kwargs)
             timer.start()
 
         return wrapper

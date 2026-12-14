@@ -2,7 +2,7 @@ from datetime import date
 
 from django.utils import timezone
 
-_last_check_date = timezone.localdate()
+_visibility_watermark = timezone.localdate()
 
 def _tracked_models():
     from ..models import Page, HomeBanner, Promotion, ParentMenuItem, ChildMenuItem
@@ -18,19 +18,19 @@ def _has_content_published_between(start: date, end: date):
     for model, filters in _tracked_models():
         if model.objects.filter(
             **filters,
-            publish__gt=start,
-            publish__lte=end,
+            publish_date__gt=start,
+            publish_date__lte=end,
         ).exists():
             return True
     return False
 
-def has_newly_visible_content(today: date | None = None):
-    global _last_check_date
+def check_and_advance_visibility_watermark(as_of: date | None = None):
+    global _visibility_watermark
 
-    today = today or timezone.localdate()
-    if today <= _last_check_date:
+    as_of = as_of or timezone.localdate()
+    if as_of <= _visibility_watermark:
         return False
 
-    has_new = _has_content_published_between(_last_check_date, today)
-    _last_check_date = today
+    has_new = _has_content_published_between(_visibility_watermark, as_of)
+    _visibility_watermark = as_of
     return has_new

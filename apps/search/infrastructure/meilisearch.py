@@ -9,43 +9,43 @@ from packages.core.lang import LANGUAGES
 
 logger = logging.getLogger(__name__)
 
-_had_ensured_indexes_exist = False
-_had_ensured_configs = False
+_indexes_ready = False
+_indexes_configured = False
 
 
 def _base_url() -> str:
-    return config.meili_url()
+    return config.meilisearch_url()
 
 
 def _timeout() -> float:
-    return config.meili_timeout()
+    return config.meilisearch_timeout()
 
 
 def _headers() -> dict[str, str]:
     headers = {'Content-Type': 'application/json'}
-    key = config.meili_master_key()
+    key = config.meilisearch_master_key()
     if key:
         headers['Authorization'] = 'Bearer ' + key
     return headers
 
 
-def is_meili_enabled() -> bool:
+def is_meilisearch_enabled() -> bool:
     return bool(_base_url())
 
 
-def _reset_ensure_flags():
-    global _had_ensured_indexes_exist, _had_ensured_configs
-    _had_ensured_indexes_exist = False
-    _had_ensured_configs = False
+def _reset_index_readiness():
+    global _indexes_ready, _indexes_configured
+    _indexes_ready = False
+    _indexes_configured = False
 
 
-def _send_request(method: str, url: str, body=None):
+def _send_request(method: str, path: str, body=None):
     base_url = _base_url()
     if not base_url:
         return None
 
     req = urllib.request.Request(
-        base_url + url,
+        base_url + path,
         data=json.dumps(body).encode('utf-8') if body is not None else None,
         method=method,
         headers=_headers(),
@@ -62,13 +62,13 @@ def _send_request(method: str, url: str, body=None):
             error_body = ''
         logger.warning(
             'Meilisearch %s %s failed with %s: %s',
-            method, url, e.code, error_body,
+            method, path, e.code, error_body,
         )
-        _reset_ensure_flags()
+        _reset_index_readiness()
         return None
     except (urllib.error.URLError, TimeoutError, OSError, ValueError) as e:
-        logger.warning('Meilisearch %s %s failed: %s', method, url, e)
-        _reset_ensure_flags()
+        logger.warning('Meilisearch %s %s failed: %s', method, path, e)
+        _reset_index_readiness()
         return None
 
 
@@ -79,7 +79,7 @@ def _create_index(lang) -> bool:
     }) is not None
 
 
-def _config_index(lang) -> bool:
+def _configure_index(lang) -> bool:
     responses = [
         _send_request('PUT', f'/indexes/{lang}/settings/localized-attributes', [{
             'locales': ['cmn'],
@@ -113,18 +113,18 @@ def _config_index(lang) -> bool:
     return all(response is not None for response in responses)
 
 
-def _list_indexes():
+def _get_indexes_response():
     return _send_request('GET', '/indexes')
 
 
 def _ensure_indexes_exist() -> bool:
-    global _had_ensured_indexes_exist
-    if not is_meili_enabled():
+    global _indexes_ready
+    if not is_meilisearch_enabled():
         return False
-    if _had_ensured_indexes_exist:
+    if _indexes_ready:
         return True
 
-    resp = _list_indexes()
+    resp = _get_indexes_response()
     if not isinstance(resp, dict) or not isinstance(resp.get('results'), list):
         logger.warning('Meilisearch returned an invalid index list')
         return False
@@ -138,36 +138,36 @@ def _ensure_indexes_exist() -> bool:
         if not _create_index(lang):
             return False
 
-    _had_ensured_indexes_exist = True
+    _indexes_ready = True
     return True
 
 
 def _ensure_configs() -> bool:
-    global _had_ensured_configs
-    if not is_meili_enabled():
+    global _indexes_configured
+    if not is_meilisearch_enabled():
         return False
-    if _had_ensured_configs:
+    if _indexes_configured:
         return True
 
     for lang in LANGUAGES:
-        if not _config_index(lang):
+        if not _configure_index(lang):
             return False
 
-    _had_ensured_configs = True
+    _indexes_configured = True
     return True
 
 
-def _ensure_indexes() -> bool:
+def ensure_indexes_ready() -> bool:
     return _ensure_indexes_exist() and _ensure_configs()
 
 
-def _update_documents(lang, documents: list) -> bool:
+def update_documents(lang, documents: list) -> bool:
     return _send_request('POST', f'/indexes/{lang}/documents', documents) is not None
 
 
-def _delete_documents(lang, ids: list[str]) -> bool:
+def delete_documents(lang, ids: list[str]) -> bool:
     return _send_request('POST', f'/indexes/{lang}/documents/delete-batch', ids) is not None
 
 
-def _search(lang, body: dict):
+def search_index(lang, body: dict):
     return _send_request('POST', f'/indexes/{lang}/search', body)

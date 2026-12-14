@@ -1,6 +1,6 @@
 from django import template
 from django.utils import translation
-from packages.core.lang import to_locale, to_lang
+from packages.core.lang import to_locale, from_locale
 
 register = template.Library()
 
@@ -14,7 +14,7 @@ def localize(context, variable):
 def localize_filter(variable):
     if isinstance(variable, str):
         return translation.gettext(variable)
-    lang = to_lang(translation.get_language())
+    lang = from_locale(translation.get_language())
     return variable[lang]
 
 @register.filter

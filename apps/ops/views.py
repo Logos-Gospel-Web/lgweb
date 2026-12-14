@@ -3,7 +3,7 @@ from django.http import HttpRequest, HttpResponse, HttpResponseForbidden
 from .services.purge import purge_cache, purge_cache_if_needed
 
 
-def purge(request: HttpRequest) -> HttpResponse:
+def purge_cache_view(request: HttpRequest) -> HttpResponse:
     if not request.user.is_authenticated:
         return HttpResponseForbidden()
 

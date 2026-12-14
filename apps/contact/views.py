@@ -1,25 +1,26 @@
 from django.shortcuts import render
 from django.utils.translation import gettext as _
-from django.http import HttpRequest, HttpResponse, HttpResponseRedirect
+from django.http import HttpRequest, HttpResponse
 from django.views.decorators.csrf import csrf_exempt
 from django_ratelimit.core import is_ratelimited
 import re
 
 from packages.core.lang import Language
 from apps.contact.models import Contact
-from apps.content.services.client_info import get_ip
+from apps.content.services.client_info import get_request_ip
 from packages.infrastructure.send_email import send_contact_email
 from packages.core.http.cache import use_cache
-from packages.core.http.context import RequestContext, with_context, make_title
+from packages.core.http.context import SiteContext, with_site_context, format_page_title
+from packages.core.http.responses import SeeOtherResponse
 
-_keys = {
+_FORM_FIELD_TOKENS = {
     'name': '3nj99LU9Ko',
     'email': 'Q0WBqMTnIu',
     'comment': 'Lzkq2MOlID',
-    'fake': 'AKtANrG3H0',
+    'extra': 'AKtANrG3H0',
 }
 
-def sanitize_email(email: str) -> str:
+def normalize_email(email: str) -> str:
     if len(email) < 6:
         return ''
     if '@' not in email:
@@ -37,15 +38,15 @@ def sanitize_email(email: str) -> str:
 # consider bot if comment consist of only one word
 bot_value_re = re.compile(r'^[a-zA-Z0-9]+$')
 
-def validate_contact_form(values):
-    fake = values.get(_keys['fake'], '')
+def validate_contact_submission(values):
+    extra = values.get(_FORM_FIELD_TOKENS['extra'], '')
 
-    if fake:
+    if extra:
         return dict(), dict(), True
 
-    name = values.get(_keys['name'], '')
-    email = values.get(_keys['email'], '')
-    comment = values.get(_keys['comment'], '')
+    name = values.get(_FORM_FIELD_TOKENS['name'], '')
+    email = values.get(_FORM_FIELD_TOKENS['email'], '')
+    comment = values.get(_FORM_FIELD_TOKENS['comment'], '')
 
     if bot_value_re.match(comment) and bot_value_re.match(name):
         return dict(), dict(), True
@@ -60,7 +61,7 @@ def validate_contact_form(values):
     if not email or len(email) > 100:
         errors['email'] = _('請輸入您的電郵')
     else:
-        clean_email = sanitize_email(email)
+        clean_email = normalize_email(email)
         if clean_email:
             email = clean_email
         else:
@@ -71,13 +72,10 @@ def validate_contact_form(values):
 
     return { 'name': name, 'email': email, 'comment': comment }, errors, False
 
-class HttpResponseSeeOther(HttpResponseRedirect):
-    status_code = 303
-
-def submit_form(values, **kwargs):
-    c = Contact(**values, **kwargs)
-    c.save()
-    return c.id
+def create_contact_submission(values, **kwargs):
+    contact_submission = Contact(**values, **kwargs)
+    contact_submission.save()
+    return contact_submission.id
 
 _CONTACT_COOKIE_KEY = 'contact_success'
 _CONTACT_COOKIE_VALUE = '1'
@@ -86,27 +84,31 @@ def is_contact_success(request: HttpRequest) -> bool:
     return request.COOKIES.get(_CONTACT_COOKIE_KEY) == _CONTACT_COOKIE_VALUE
 
 @csrf_exempt
-@with_context(allow_post=True)
-@use_cache(disabled = is_contact_success)
-def contact(request: HttpRequest, context: RequestContext, lang: Language) -> HttpResponse:
+@with_site_context(allow_post=True)
+@use_cache(is_cache_disabled=is_contact_success)
+def contact_page(request: HttpRequest, context: SiteContext, lang: Language) -> HttpResponse:
     status = ''
     sent = False
     failed = False
 
     if request.method == 'POST':
-        values, errors, fake = validate_contact_form(request.POST)
+        values, errors, is_bot = validate_contact_submission(request.POST)
         failed = len(errors) > 0
 
-        if not failed and not fake:
+        if not failed and not is_bot:
             if is_ratelimited(request, key='ip', group='contact', rate='5/m', method='POST', increment=True):
                 status = _('發送次數超出頻次限制，請稍後再嘗試。')
                 failed = True
             else:
-                id = submit_form(values, ip=get_ip(request), language=lang)
-                send_contact_email(id, context.base_url, values['name'], values['email'], values['comment'])
+                contact_id = create_contact_submission(
+                    values,
+                    ip_address=get_request_ip(request),
+                    language=lang,
+                )
+                send_contact_email(contact_id, context.base_url, values['name'], values['email'], values['comment'])
 
         if not failed:
-            resp = HttpResponseSeeOther(request.path)
+            resp = SeeOtherResponse(request.path)
             resp.set_cookie(key=_CONTACT_COOKIE_KEY, value=_CONTACT_COOKIE_VALUE, path=request.path, httponly=True, samesite='Strict')
             return resp
     else:
@@ -116,9 +118,9 @@ def contact(request: HttpRequest, context: RequestContext, lang: Language) -> Ht
             status = _('您的訊息已經成功發出。')
 
     resp = render(request, 'site/pages/contact.html', {
-        **context.asdict(),
-        'title': make_title(_('聯絡我們')),
-        'keys': _keys,
+        **context.to_dict(),
+        'title': format_page_title(_('聯絡我們')),
+        'keys': _FORM_FIELD_TOKENS,
         'values': values,
         'errors': errors,
         'status': status,

@@ -6,13 +6,13 @@ from django.http import HttpRequest, HttpResponse, HttpResponseNotModified
 from hashlib import md5
 from base64 import urlsafe_b64encode
 
-def use_cache(disabled: Callable[[HttpRequest], bool] | None = None):
+def use_cache(is_cache_disabled: Callable[[HttpRequest], bool] | None = None):
     def decorator(view_func):
         def _wrapped_view(request: HttpRequest, *args, **kwargs):
             if settings.DEBUG or request.method not in ('GET', 'HEAD'):
                 return view_func(request, *args, **kwargs)
 
-            if (disabled and disabled(request)) or request.GET:
+            if (is_cache_disabled and is_cache_disabled(request)) or request.GET:
                 response = view_func(request, *args, **kwargs)
                 response['Cache-Control'] = 'no-store'
                 return response

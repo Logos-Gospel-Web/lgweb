@@ -20,18 +20,18 @@ def register_menu_provider(provider):
     global _menu_provider
     _menu_provider = provider
 
-def _load_menu(now, cache):
+def _load_menu(now, use_cache):
     if _menu_provider is None:
         return []
-    return _menu_provider(now, cache=cache)
+    return _menu_provider(now, use_cache=use_cache)
 
 _PREVIEW_KEY = 'preview'
 _DEFAULT_LANG = 'sc'
 
-class NotFound(Exception):
+class RouteNotFoundError(Exception):
     pass
 
-class RequestContext:
+class SiteContext:
     def __init__(self, request: HttpRequest, lang: Language):
         self.debug = settings.DEBUG
 
@@ -65,12 +65,12 @@ class RequestContext:
         self.search_form_url = reverse('search_form', args=(lang,))
         self.search_max_length = 20
 
-        self.menu = _load_menu(now, cache=not has_preview)
+        self.menu = _load_menu(now, use_cache=not has_preview)
         self.contact_email = config.contact_email()
-        self.head_inject = config.head_inject()
+        self.head_injection_html = config.head_injection_html()
         self.goatcounter_hostname = config.goatcounter_hostname()
 
-    def asdict(self):
+    def to_dict(self):
         return vars(self)
 
 def _parse_preferred_language(accept: str) -> str:
@@ -81,7 +81,7 @@ def _parse_preferred_language(accept: str) -> str:
             return 'sc'
     return _DEFAULT_LANG
 
-def with_context(allow_post = False):
+def with_site_context(allow_post = False):
     def decorator(view_func):
         @csrf_exempt
         def _wrapped_view(request: HttpRequest, *args, **kwargs):
@@ -102,20 +102,20 @@ def with_context(allow_post = False):
                 lang = _parse_preferred_language(request.META.get('HTTP_ACCEPT_LANGUAGE', ''))
                 return redirect('home', lang, permanent=True)
 
-            context = RequestContext(request, lang)
+            context = SiteContext(request, lang)
             translation.activate(to_locale(lang))
 
             try:
                 return view_func(request, context, *args, **kwargs)
-            except (ObjectDoesNotExist, NotFound):
-                return render(request, 'site/pages/error404.html', context.asdict(), status=404)
+            except (ObjectDoesNotExist, RouteNotFoundError):
+                return render(request, 'site/pages/error404.html', context.to_dict(), status=404)
 
         return _wrapped_view
 
     return decorator
 
 def get_base_url(request: HttpRequest):
-    return f'{request.scheme if not config.force_https() else "https"}://{request.get_host()}'
+    return f'{request.scheme if not config.force_https_enabled() else "https"}://{request.get_host()}'
 
-def make_title(title: str) -> str:
+def format_page_title(title: str) -> str:
     return f'{title} | {_("聖道福音網")} Logos Gospel Web'

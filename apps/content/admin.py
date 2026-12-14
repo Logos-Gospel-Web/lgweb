@@ -1,14 +1,14 @@
 from django import forms
 from django.contrib import admin
 from django.forms.widgets import Input, TextInput, HiddenInput
-from packages.core.lang import LANGUAGE_NAMES, with_lang
-from apps.content.models import Banner, HomePage, HomeBanner, Promotion, Message, Topic, ChildMenuItem, ParentMenuItem
+from packages.core.lang import LANGUAGE_LABELS, localized_field_name
+from apps.content.models import Banner, SiteLanguage, HomeBanner, Promotion, Message, Topic, ChildMenuItem, ParentMenuItem
 
 def make_multilingual_fields(*fields: str, collapsed: bool = False):
     return tuple(((name, {
         'classes': ('grp-collapse', 'grp-closed' if collapsed else 'grp-open'),
-        'fields': tuple((with_lang(field, lang) for field in fields)),
-    }) for lang, name in LANGUAGE_NAMES.items()))
+        'fields': tuple((localized_field_name(field, lang) for field in fields)),
+    }) for lang, name in LANGUAGE_LABELS.items()))
 
 class RichTextInput(Input):
     input_type = 'text'
@@ -29,7 +29,7 @@ class ColorInput(TextInput):
 class BannerForm(forms.ModelForm):
     class Meta:
         model = Banner
-        exclude = ['subfont']
+        exclude = ['subset_font']
         widgets = {
             'title': TextInput(),
             'font_color': ColorInput(),
@@ -48,7 +48,7 @@ class MessageForm(forms.ModelForm):
         exclude = []
         model = Message
         widgets = {
-            'type': HiddenInput(attrs={'value': 'message'}),
+            'content_type': HiddenInput(attrs={'value': 'message'}),
             'title_tc': TextInput(),
             'title_sc': TextInput(),
             'author_tc': TextInput(),
@@ -62,13 +62,13 @@ class MessageForm(forms.ModelForm):
 class MessageInline(admin.StackedInline):
     model = Message
     sortable_field_name = 'position'
-    fk_name = 'parent'
+    fk_name = 'topic'
     extra = 0
     form = MessageForm
     show_change_link = True
     fieldsets = (
         (None, {
-            'fields': ('type', 'position', 'enabled', 'publish'),
+            'fields': ('content_type', 'position', 'enabled', 'publish_date'),
         }),
     )
 
@@ -82,13 +82,13 @@ class TopicForm(forms.ModelForm):
         exclude = []
         model = Topic
         widgets = {
-            'type': HiddenInput(attrs={'value': 'topic'}),
+            'content_type': HiddenInput(attrs={'value': 'topic'}),
             'title_tc': TextInput(),
             'title_sc': TextInput(),
             'author_tc': TextInput(),
             'author_sc': TextInput(),
-            'end_msg_tc': RichTextInput(),
-            'end_msg_sc': RichTextInput(),
+            'closing_message_tc': RichTextInput(),
+            'closing_message_sc': RichTextInput(),
             'description_tc': RichTextInput(),
             'description_sc': RichTextInput(),
             'message_author_label_tc': TextInput(),
@@ -103,10 +103,10 @@ class TopicAdmin(admin.ModelAdmin):
     inlines = [MessageInline]
     fieldsets = (
         (None, {
-            'fields': ('type', 'enabled', 'publish', 'is_blog', 'slug'),
+            'fields': ('content_type', 'enabled', 'publish_date', 'use_blog_layout', 'slug'),
         }),
     ) + make_multilingual_fields(
-        'banner', 'title', 'author', 'message_author_label', 'message_author_format', 'description', 'end_msg',
+        'banner', 'title', 'author', 'message_author_label', 'message_author_format', 'description', 'closing_message',
         collapsed=True,
     )
     class Media:
@@ -117,7 +117,7 @@ class MessageAdmin(admin.ModelAdmin):
     form = MessageForm
     fieldsets = (
         (None, {
-            'fields': ('type', 'parent', 'position', 'enabled', 'publish', 'audio_all'),
+            'fields': ('content_type', 'topic', 'position', 'enabled', 'publish_date', 'audio_shared'),
         }),
     ) + make_multilingual_fields(
         'title', 'author', 'banner', 'prefix',
@@ -144,7 +144,7 @@ class ChildMenuItemInline(admin.StackedInline):
     form = ChildMenuItemForm
     fieldsets = (
         (None, {
-            'fields': ('position', 'enabled', 'publish', 'page'),
+            'fields': ('position', 'enabled', 'publish_date', 'page'),
         }),
     ) + make_multilingual_fields('title')
 
@@ -163,7 +163,7 @@ class ParentMenuItemAdmin(admin.ModelAdmin):
     inlines = [ChildMenuItemInline]
     fieldsets = (
         (None, {
-            'fields': ('position', 'enabled', 'publish', 'page'),
+            'fields': ('position', 'enabled', 'publish_date', 'page'),
         }),
     ) + make_multilingual_fields('title')
 
@@ -181,12 +181,12 @@ class HomeBannerForm(forms.ModelForm):
 class HomeBannerInline(admin.StackedInline):
     model = HomeBanner
     sortable_field_name = 'position'
-    fk_name = 'language'
+    fk_name = 'site_language'
     extra = 0
     form = HomeBannerForm
     fieldsets = (
         (None, {
-            'fields': ('position', 'publish', 'banner', 'target_page'),
+            'fields': ('position', 'publish_date', 'banner', 'page'),
         }),
     )
 
@@ -203,19 +203,19 @@ class PromotionForm(forms.ModelForm):
 class PromotionInline(admin.StackedInline):
     model = Promotion
     sortable_field_name = 'position'
-    fk_name = 'language'
+    fk_name = 'site_language'
     extra = 0
     form = PromotionForm
     fieldsets = (
         (None, {
-            'fields': ('position', 'publish', 'title', 'description', 'image', 'alt', 'page'),
+            'fields': ('position', 'publish_date', 'title', 'description', 'image', 'alt', 'page'),
         }),
     )
 
-@admin.register(HomePage)
-class HomePageAdmin(admin.ModelAdmin):
+@admin.register(SiteLanguage)
+class SiteLanguageAdmin(admin.ModelAdmin):
     inlines = [HomeBannerInline, PromotionInline]
-    exclude = ['language']
+    exclude = ['code']
 
     def has_add_permission(self, request, obj=None):
         return False

@@ -8,9 +8,9 @@ from base64 import b64encode
 from hashlib import sha256
 
 from packages.core.lang import to_locale
-from apps.content.models import HomePage
+from apps.content.models import SiteLanguage, Topic
 from apps.content.selectors.pages import get_message, get_topic_by_slug
-from apps.content.services.links import message_link, topic_link
+from apps.content.services.links import build_message_path, build_topic_path
 from packages.infrastructure.import_doc import import_doc, process_doc
 from apps.content.services.author import format_author
 
@@ -28,15 +28,15 @@ def admin_api(fn):
 def upload_doc_image_api(request: HttpRequest):
     if request.method != 'POST':
         return HttpResponse(status=405)
-    file = request.FILES['file']
-    ext = Path(file.name).suffix
+    uploaded_file = request.FILES['file']
+    ext = Path(uploaded_file.name).suffix
 
-    m = sha256()
-    for chunk in file.chunks():
-        m.update(chunk)
+    digest = sha256()
+    for chunk in uploaded_file.chunks():
+        digest.update(chunk)
 
-    final_name = 'message/image/' + m.hexdigest() + ext
-    stored_name = default_storage.save(final_name, file)
+    final_name = 'message/image/' + digest.hexdigest() + ext
+    stored_name = default_storage.save(final_name, uploaded_file)
 
     return HttpResponse(status=200, content=default_storage.url(stored_name))
 
@@ -44,8 +44,8 @@ def upload_doc_image_api(request: HttpRequest):
 def import_doc_api(request: HttpRequest):
     if request.method != 'POST':
         return HttpResponse(status=405)
-    file = request.FILES['file']
-    html = import_doc(file)
+    uploaded_file = request.FILES['file']
+    html = import_doc(uploaded_file)
 
     if html is None:
         return HttpResponse(status=400)
@@ -84,8 +84,8 @@ def copy_doc_api(request: HttpRequest):
     doc.author = author
     doc.title = title
 
-    link = message_link(slug, position, language)
-    url = f'{request.scheme}://{request.get_host()}{link}'
+    path = build_message_path(slug, position, language)
+    url = f'{request.scheme}://{request.get_host()}{path}'
 
     html = doc.to_doc(url, year)
     return HttpResponse(status=200, content=html)
@@ -104,8 +104,8 @@ def get_preview_link(request: HttpRequest):
         topic = Topic.objects.get(pk=topic_id)
         slug = topic.slug
 
-    link = topic_link(slug, language) if position is None else message_link(slug, position, language)
-    url = f'{request.scheme}://{request.get_host()}{link}'
+    path = build_topic_path(slug, language) if position is None else build_message_path(slug, position, language)
+    url = f'{request.scheme}://{request.get_host()}{path}'
 
     return HttpResponse(status=200, content=url)
 
@@ -120,8 +120,8 @@ def get_edit_url(request_path: str) -> str | None:
 
     if name == 'home':
         lang = kwargs.get('lang')
-        if HomePage.objects.filter(pk=lang).exists():
-            return reverse('admin:app_homepage_change', args=[lang])
+        if SiteLanguage.objects.filter(pk=lang).exists():
+            return reverse('admin:app_sitelanguage_change', args=[lang])
         return None
 
     try:
@@ -131,11 +131,11 @@ def get_edit_url(request_path: str) -> str | None:
             )
             return reverse('admin:app_topic_change', args=[topic.id])
         if name == 'message':
-            pos = kwargs.get('pos', '')
-            if len(pos) != 2:
+            number = kwargs.get('number', '')
+            if len(number) != 2:
                 return None
             message = get_message(
-                kwargs['slug'], int(pos) - 1, kwargs['lang'], timezone.now(),
+                kwargs['slug'], int(number) - 1, kwargs['lang'], timezone.now(),
             )
             return reverse('admin:app_message_change', args=[message.id])
     except (KeyError, TypeError, ValueError, ObjectDoesNotExist):

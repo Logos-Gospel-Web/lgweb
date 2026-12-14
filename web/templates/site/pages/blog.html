@@ -10,7 +10,7 @@
     <h2 class="blog__title">
         <a class="link" href="{{ child|page_link:topic.slug }}{{ url_suffix }}">{% localize child.title %}</a>
     </h2>
-    <div>{% blocktranslate with year=child.publish|date:'Y' month=child.publish|date:'n' %}{{ year }}年{{ month }}月{% endblocktranslate %}</div>
+    <div>{% blocktranslate with year=child.publish_date|date:'Y' month=child.publish_date|date:'n' %}{{ year }}年{{ month }}月{% endblocktranslate %}</div>
     <div class="blog__author">{% localize child.author %}</div>
     <article class="richtext">{{ child.content|localize|preview|safe }}</article>
     <div class="blog__read-more">

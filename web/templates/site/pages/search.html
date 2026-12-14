@@ -28,7 +28,7 @@
         {% partial pagination %}
         {% for child in messages %}
             <a class="search__item" href="{{ child.message|page_link }}{{ url_suffix }}">
-                <div class="search__topic">{% localize child.message.parent.title %}</div>
+                <div class="search__topic">{% localize child.message.topic.title %}</div>
                 <h2 class="search__title">{{ child.title|safe }}</h2>
                 <div class="search__content richtext">{{ child.content|safe }}</div>
             </a>

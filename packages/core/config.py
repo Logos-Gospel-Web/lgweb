@@ -13,11 +13,11 @@ def contact_email() -> str:
     return _env('CONTACT_EMAIL')
 
 
-def force_https() -> bool:
+def force_https_enabled() -> bool:
     return bool(_env('FORCE_HTTPS'))
 
 
-def head_inject() -> str:
+def head_injection_html() -> str:
     return _env('HEAD_INJECT')
 
 
@@ -25,18 +25,18 @@ def goatcounter_hostname() -> str:
     return _env('GOATCOUNTER_HOSTNAME')
 
 
-def meili_url() -> str:
+def meilisearch_url() -> str:
     return _env('MEILI_URL').rstrip('/')
 
 
-def meili_timeout() -> float:
+def meilisearch_timeout() -> float:
     try:
         return float(_env('MEILI_TIMEOUT', '5'))
     except ValueError:
         return 5.0
 
 
-def meili_master_key() -> str:
+def meilisearch_master_key() -> str:
     return _env('MEILI_MASTER_KEY')
 
 

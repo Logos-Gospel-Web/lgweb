@@ -11,7 +11,7 @@
     <td>
         <span>{{ child|display_prefix:language }} </span>
         <a class="topic__message" href="{{ child|page_link:topic.slug }}{{ url_suffix }}">{% localize child.title %}</a>
-        {% if child|is_new:now %}
+        {% if child|is_published_this_month:now %}
             <span class="topic__new">NEW</span>
         {% endif %}
     </td>
@@ -39,7 +39,7 @@
 {% endpartialdef %}
 
 {% block content %}
-{% with description=topic.description|localize end_msg=topic.end_msg|localize %}
+{% with description=topic.description|localize closing_message=topic.closing_message|localize %}
 {% if topic.banner|localize != None %}
     <div class="banner-page">
         {% include '../components/banner.html' with banner=topic.banner|localize %}
@@ -77,8 +77,8 @@
                 {% endfor %}
             </tbody>
         </table>
-        {% if end_msg %}
-            <section class="richtext">{{ end_msg|safe }}</section>
+        {% if closing_message %}
+            <section class="richtext">{{ closing_message|safe }}</section>
         {% endif %}
     </div>
 </main>

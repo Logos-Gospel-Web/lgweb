@@ -257,13 +257,16 @@ async function copyDocumentHtmlToClipboard(editor: Editor) {
                 }
             }
 
-            loadValue('topic_id', '#id_parent')
+            loadValue('topic_id', '#id_topic,[id^=id_children-][id$=-topic]')
             loadValue('slug', '#id_slug')
             loadValue(
                 'position',
                 '#id_position,[id^=id_children-][id$=-position]',
             )
-            loadValue('publish', '#id_publish,[id^=id_children-][id$=-publish]')
+            loadValue(
+                'publish_date',
+                '#id_publish_date,[id^=id_children-][id$=-publish_date]',
+            )
             loadValue('title', '[id^=id_title],[id^=id_children-][id*=-title]')
             loadValue(
                 'author',
@@ -275,9 +278,9 @@ async function copyDocumentHtmlToClipboard(editor: Editor) {
         return
     }
     const data: any = {}
-    if (elements.publish) {
-        data.year = elements.publish.value.slice(0, 4)
-        delete elements.publish
+    if (elements.publish_date) {
+        data.year = elements.publish_date.value.slice(0, 4)
+        delete elements.publish_date
     } else {
         data.year = String(new Date().getFullYear())
     }
