@@ -1,5 +1,10 @@
 @use "./variables" as *;
 
+html,
+body {
+    height: 100%;
+}
+
 body:lang(zh-hant) {
     font-family: font-family("tc");
 }
@@ -10,8 +15,8 @@ body:lang(zh-hans) {
 
 #app {
     width: 100%;
+    min-height: 100%;
     background-color: #f5fafd;
-    min-height: 100vh;
     position: relative;
     line-height: 1.5;
 }
