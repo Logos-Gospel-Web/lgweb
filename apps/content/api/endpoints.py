@@ -11,7 +11,7 @@ from packages.core.lang import to_locale
 from apps.content.models import SiteLanguage, Topic
 from apps.content.selectors.pages import get_message, get_topic_by_slug
 from apps.content.services.links import build_message_path, build_topic_path
-from packages.infrastructure.import_doc import import_doc, process_doc
+from packages.infrastructure.document_import import convert_document_to_html, parse_imported_html
 from apps.content.services.author import format_author
 
 def admin_api(fn):
@@ -25,7 +25,7 @@ def admin_api(fn):
     return wrap
 
 @admin_api
-def upload_doc_image_api(request: HttpRequest):
+def upload_document_image_api(request: HttpRequest):
     if request.method != 'POST':
         return HttpResponse(status=405)
     uploaded_file = request.FILES['file']
@@ -41,26 +41,26 @@ def upload_doc_image_api(request: HttpRequest):
     return HttpResponse(status=200, content=default_storage.url(stored_name))
 
 @admin_api
-def import_doc_api(request: HttpRequest):
+def import_document_api(request: HttpRequest):
     if request.method != 'POST':
         return HttpResponse(status=405)
     uploaded_file = request.FILES['file']
-    html = import_doc(uploaded_file)
+    html = convert_document_to_html(uploaded_file)
 
     if html is None:
         return HttpResponse(status=400)
 
-    doc = process_doc(html)
+    document = parse_imported_html(html)
 
-    result = doc.to_html()
+    result = document.render_html()
 
     resp = HttpResponse(status=200, content=result)
-    resp['x-data-title'] = b64encode(doc.title.encode('utf-8'))
-    resp['x-data-author'] = b64encode(doc.author.encode('utf-8'))
+    resp['x-data-title'] = b64encode(document.title.encode('utf-8'))
+    resp['x-data-author'] = b64encode(document.author.encode('utf-8'))
     return resp
 
 @admin_api
-def copy_doc_api(request: HttpRequest):
+def copy_document_api(request: HttpRequest):
     if request.method != 'POST':
         return HttpResponse(status=405)
     data = request.POST
@@ -80,18 +80,18 @@ def copy_doc_api(request: HttpRequest):
 
     translation.activate(to_locale(language))
 
-    doc = process_doc(content)
-    doc.author = author
-    doc.title = title
+    document = parse_imported_html(content)
+    document.author = author
+    document.title = title
 
     path = build_message_path(slug, position, language)
     url = f'{request.scheme}://{request.get_host()}{path}'
 
-    html = doc.to_doc(url, year)
+    html = document.render_word_html(url, year)
     return HttpResponse(status=200, content=html)
 
 @admin_api
-def get_preview_link(request: HttpRequest):
+def preview_link_api(request: HttpRequest):
     if request.method != 'POST':
         return HttpResponse(status=405)
     data = request.POST

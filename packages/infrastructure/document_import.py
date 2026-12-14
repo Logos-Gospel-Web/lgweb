@@ -15,60 +15,60 @@ class Block:
     def __init__(self, content: str):
         self.content = content
 
-    def to_html(self):
+    def render_html(self):
         pass
 
-    def to_doc(self):
+    def render_word_html(self):
         pass
 
 class Paragraph(Block):
-    def to_html(self):
+    def render_html(self):
         tag = BeautifulSoup(self.content, 'lxml').body.contents[0]
         return tag
 
-    def to_doc(self):
+    def render_word_html(self):
         tag = BeautifulSoup(self.content, 'lxml').body.contents[0]
         tag['style'] = 'text-indent:24pt; line-height:20pt; font-size:12pt; margin:12pt 0 0 0'
         return tag
 
 class Remark(Block):
-    def to_html(self):
+    def render_html(self):
         tag = BeautifulSoup(self.content, 'lxml').p
         tag['class'] = 'remark'
         return tag
 
-    def to_doc(self):
+    def render_word_html(self):
         tag = BeautifulSoup(self.content, 'lxml').p
         del tag['class']
         tag['style'] = 'text-indent:24pt; line-height:20pt; font-size:11pt; margin:12pt 0 0 0'
         return tag
 
 class Subtitle(Block):
-    def to_html(self):
+    def render_html(self):
         tag = BeautifulSoup('<h2></h2>', 'lxml').h2
         tag.string = self.content
         return tag
 
-    def to_doc(self):
+    def render_word_html(self):
         tag = BeautifulSoup('<p style="line-height:20pt; font-size:12pt; margin:12pt 0 0 0; text-decoration:underline"></p>', 'lxml').p
         tag.string = self.content
         return tag
 
 class Document:
-    def __init__(self, title: str, author: str, contents: List[Block]):
+    def __init__(self, title: str, author: str, blocks: List[Block]):
         self.title = title
         self.author = author
-        self.contents = contents
+        self.blocks = blocks
 
-    def to_html(self):
+    def render_html(self):
         root = BeautifulSoup('<div></div>', 'lxml').div
 
-        for block in self.contents:
-            root.append(block.to_html())
+        for block in self.blocks:
+            root.append(block.render_html())
 
         return root.decode_contents()
 
-    def to_doc(self, url: str, year: str):
+    def render_word_html(self, url: str, year: str):
         root = BeautifulSoup('', 'lxml')
 
         # title
@@ -85,13 +85,13 @@ class Document:
         tag.string = self.author
         root.append(tag)
 
-        for i, block in enumerate(self.contents):
+        for i, block in enumerate(self.blocks):
             if i > 0 and isinstance(block, Subtitle):
                 tag = root.new_tag('p', style='line-height:20pt; font-size:12pt; margin:12pt 0 0 0')
                 br = root.new_tag('br')
                 tag.append(br)
                 root.append(tag)
-            root.append(block.to_doc())
+            root.append(block.render_word_html())
 
         # ended
         tag = root.new_tag('p', style='line-height:20pt; font-size:12pt; margin:12pt 0 0 0; text-align:center')
@@ -118,10 +118,10 @@ class Document:
 
         return str(root)
 
-def import_doc(file: UploadedFile) -> str | None:
-    ext = Path(file.name).suffix
+def convert_document_to_html(uploaded_file: UploadedFile) -> str | None:
+    ext = Path(uploaded_file.name).suffix
     with tempfile.NamedTemporaryFile(suffix=ext, dir=settings.FILE_UPLOAD_TEMP_DIR) as input_file:
-        for chunk in file.chunks():
+        for chunk in uploaded_file.chunks():
             input_file.write(chunk)
         fd, output_file_name = tempfile.mkstemp(suffix='.html', dir=settings.FILE_UPLOAD_TEMP_DIR, text=True)
         os.close(fd)
@@ -135,7 +135,7 @@ def import_doc(file: UploadedFile) -> str | None:
         finally:
             os.unlink(output_file_name)
 
-_html_regexp_filters = [
+_html_regex_filters = [
     (re.compile(r'>\s+<'), r'><'),
     (re.compile(r'^.*(<html.*</html>).*$', flags=re.MULTILINE|re.DOTALL), r'\1'),
     (re.compile(r'&nbsp;'), r' '),
@@ -152,7 +152,7 @@ _html_regexp_filters = [
     (re.compile(r'｣'), r'」'),
 ]
 
-_content_regexp_filters = [
+_content_regex_filters = [
     (re.compile(r'(\p{Han}[^a-zA-Z0-9\s\p{Han}]*)\s*,\s*'), r'\1，'),
     (re.compile(r'(\p{Han}[^a-zA-Z0-9\s\p{Han}]*)\s*;\s*'), r'\1；'),
     (re.compile(r'(\p{Han}[^a-zA-Z0-9\s\p{Han}]*)\s*\?\s*'), r'\1？'),
@@ -165,8 +165,8 @@ def _apply_regex_filters(filters, html: str) -> str:
         html = regex.sub(replaced, html)
     return html
 
-def process_doc(html: str) -> Document:
-    html = _apply_regex_filters(_html_regexp_filters, html)
+def parse_imported_html(html: str) -> Document:
+    html = _apply_regex_filters(_html_regex_filters, html)
 
     def is_author(el, index):
         if el.name != 'p':
@@ -202,7 +202,7 @@ def process_doc(html: str) -> Document:
                     bold += text_len
         return bold / total > 0.8
 
-    def is_subtitle(el, index):
+    def is_subtitle(el):
         if el.name == 'h2':
             return True
         if el.name != 'p':
@@ -219,7 +219,7 @@ def process_doc(html: str) -> Document:
 
         return underline / total > 0.8
 
-    def is_remark(el, index):
+    def is_remark(el):
         if el.name != 'p':
             return False
         text = el.get_text().strip()
@@ -251,7 +251,7 @@ def process_doc(html: str) -> Document:
     root = BeautifulSoup(html, 'lxml')
     body = root.body
     if not body:
-        return Document(title='', author='', contents=[])
+        return Document(title='', author='', blocks=[])
     if len(body.contents) == 1:
         body = body.contents[0]
 
@@ -309,7 +309,7 @@ def process_doc(html: str) -> Document:
 
     author = ''
     title = ''
-    contents = []
+    blocks = []
 
     raw_contents = ((child, child.get_text().strip()) for child in body.contents if not isinstance(child, NavigableString))
     raw_contents = [(child, text) for child, text in raw_contents if text != '']
@@ -319,11 +319,11 @@ def process_doc(html: str) -> Document:
             author = text
         elif not title and is_title(child, index):
             title = text
-        elif is_subtitle(child, index):
-            contents.append(Subtitle(_apply_regex_filters(_content_regexp_filters, text)))
-        elif is_remark(child, index):
-            contents.append(Remark(_apply_regex_filters(_content_regexp_filters, to_string(child))))
+        elif is_subtitle(child):
+            blocks.append(Subtitle(_apply_regex_filters(_content_regex_filters, text)))
+        elif is_remark(child):
+            blocks.append(Remark(_apply_regex_filters(_content_regex_filters, to_string(child))))
         elif not is_footer(child, index):
-            contents.append(Paragraph(_apply_regex_filters(_content_regexp_filters, to_string(child))))
+            blocks.append(Paragraph(_apply_regex_filters(_content_regex_filters, to_string(child))))
 
-    return Document(title=title, author=author, contents=contents)
+    return Document(title=title, author=author, blocks=blocks)

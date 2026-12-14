@@ -5,7 +5,7 @@ from ..core import config
 
 logger = logging.getLogger(__name__)
 
-def send_contact_email(contact_id, base_url, name, email, comment):
+def send_contact_notification(contact_id, base_url, name, email, comment):
     api_key = config.brevo_api_key()
     if not api_key:
         return False
