@@ -5,13 +5,13 @@
     color: #b85042;
 }
 
-.search__count {
+.search__summary {
     margin: 8px 0;
 }
 
 .search__item {
     display: block;
-    @extend .link--hidden;
+    @extend .link--plain;
     padding: 12px;
     background: #fff;
     border: 1px solid #e0e1e1;
@@ -43,28 +43,28 @@
     margin: 8px -4px;
 }
 
-.search__pagination__text,
-.search__pagination__item,
-.search__pagination__current {
+.search__pagination-text,
+.search__pagination-item,
+.search__pagination-current {
     display: inline-block;
     padding: 0 8px;
     margin: 4px;
 }
 
-.search__pagination__item,
-.search__pagination__current {
+.search__pagination-item,
+.search__pagination-current {
     border-radius: 4px;
     border: 1px solid #babfc5;
 }
 
-.search__pagination__item {
-    @extend .link--hidden;
+.search__pagination-item {
+    @extend .link--plain;
     &:hover {
         background-color: #d6d9dc;
     }
 }
 
-.search__pagination__current {
+.search__pagination-current {
     background-color: #aa78b9;
     border-color: #aa78b9;
     color: #fff;

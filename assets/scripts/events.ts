@@ -1,4 +1,4 @@
-import { supportPassiveListener } from './constants'
+import { supportsPassiveListener } from './capabilities'
 
 export function listen<K extends keyof DocumentEventMap>(
     elem: Document,
@@ -31,20 +31,24 @@ export function listen(
     passive?: boolean,
 ) {
     const options =
-        supportPassiveListener && passive !== undefined ? { passive } : false
+        supportsPassiveListener && passive !== undefined ? { passive } : false
     elem.addEventListener(event, listener, options)
 }
 
-export function listenMany<K extends keyof HTMLElementEventMap>(
-    elems: NodeListOf<HTMLElement>,
+export function listenAll<K extends keyof HTMLElementEventMap>(
+    elements: NodeListOf<Element>,
     event: K,
     listener: (ev: HTMLElementEventMap[K]) => void,
     passive?: boolean,
 ) {
     const options =
-        supportPassiveListener && passive !== undefined ? { passive } : false
-    elems.forEach((elem) => {
-        elem.addEventListener(event, listener, options)
+        supportsPassiveListener && passive !== undefined ? { passive } : false
+    elements.forEach((element) => {
+        element.addEventListener(
+            event as string,
+            listener as EventListener,
+            options,
+        )
     })
 }
 
@@ -55,25 +59,25 @@ export function delegate<K extends keyof HTMLElementEventMap>(
     listener: (ev: HTMLElementEventMap[K]) => void,
     passive?: boolean,
 ) {
-    const fn = (evt: Event) => {
-        let el = evt.target as HTMLElement | null
+    const handler = (event: Event) => {
+        let element = event.target as HTMLElement | null
 
-        if (el) {
-            el = el.closest(selector)
-            if (el) {
-                const newEvt = Object.create(evt)
-                Object.defineProperties(newEvt, {
-                    target: { value: evt.target },
-                    currentTarget: { value: el },
+        if (element) {
+            element = element.closest(selector)
+            if (element) {
+                const syntheticEvent = Object.create(event)
+                Object.defineProperties(syntheticEvent, {
+                    target: { value: event.target },
+                    currentTarget: { value: element },
                     preventDefault: {
                         value() {
-                            evt.preventDefault()
+                            event.preventDefault()
                         },
                     },
                 })
-                listener(newEvt)
+                listener(syntheticEvent)
             }
         }
     }
-    return listen(document.body, event, fn, passive)
+    return listen(document.body, event, handler, passive)
 }

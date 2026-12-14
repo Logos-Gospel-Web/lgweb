@@ -1,4 +1,4 @@
-$contentName: 'lgweb-richtext-content';
+$contentName: 'richtext-editor__content';
 
 @use "../styles/variables.scss" as *;
 @use "./reset" with ( $name: $contentName );
@@ -22,16 +22,16 @@ div.#{$contentName} {
         display: block;
     }
 
-    &.tc {
+    &.richtext-editor__content--zh-hant {
         font-family: font-family("tc");
     }
 
-    &.sc {
+    &.richtext-editor__content--zh-hans {
         font-family: font-family("sc");
     }
 }
 
-.lgweb-richtext-toolbar {
+.richtext-editor__toolbar {
     background-color: #fff;
     color: #444;
     display: flex;
@@ -58,7 +58,7 @@ div.#{$contentName} {
     }
 }
 
-.lgweb-color-picker.lgweb-color-picker.lgweb-color-picker {
+.richtext-editor__color-picker.richtext-editor__color-picker.richtext-editor__color-picker {
     all: revert;
     box-sizing: border-box;
     display: block;
@@ -75,7 +75,7 @@ div.#{$contentName} {
 }
 
 div[role=menuitem],
-.lgweb-richtext-button {
+.richtext-editor__button {
     background-color: #fff;
     cursor: pointer;
     font-size: 16px;

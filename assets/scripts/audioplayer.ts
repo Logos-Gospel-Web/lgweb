@@ -1,5 +1,5 @@
 import { listen } from './events'
-import { createRangeSlider } from './rangeslider'
+import { createRangeSlider } from './range-slider'
 
 function createAudioPlayer(player: HTMLAudioElement) {
     const playerParent = player.parentElement
@@ -11,78 +11,77 @@ function createAudioPlayer(player: HTMLAudioElement) {
         return ('00' + m).slice(-2) + ':' + ('00' + s).slice(-2)
     }
 
-    const root = document.createElement('div')
-    root.className = 'audio'
+    const container = document.createElement('div')
+    container.className = 'audio'
 
-    const playpause = document.createElement('div')
-    playpause.className = 'audio__item audio__button audio__playpause'
-    root.appendChild(playpause)
+    const playPauseButton = document.createElement('div')
+    playPauseButton.className = 'audio__item audio__button audio__play-pause'
+    container.appendChild(playPauseButton)
 
-    const playpauseIcon = document.createElement('span')
-    playpauseIcon.className = 'icon icon--play'
-    playpause.appendChild(playpauseIcon)
+    const playPauseIcon = document.createElement('span')
+    playPauseIcon.className = 'icon icon--play'
+    playPauseButton.appendChild(playPauseIcon)
 
-    const current = document.createElement('div')
-    current.className = 'audio__item audio__time'
-    current.textContent = '00:00'
-    root.appendChild(current)
+    const currentTimeLabel = document.createElement('div')
+    currentTimeLabel.className = 'audio__item audio__time'
+    currentTimeLabel.textContent = '00:00'
+    container.appendChild(currentTimeLabel)
 
-    const controlContainer = document.createElement('div')
-    controlContainer.className =
+    const seekBarContainer = document.createElement('div')
+    seekBarContainer.className =
         'audio__item audio__slider audio__slider--control'
-    root.appendChild(controlContainer)
+    container.appendChild(seekBarContainer)
 
     let wasPlaying = true
-    let ended = true
+    let hasEnded = true
 
-    const controlSlider = createRangeSlider({
+    const seekSlider = createRangeSlider({
         max: 1000,
-        onActive() {
+        onDragStart() {
             wasPlaying = !player.paused
             if (wasPlaying) {
                 pause()
             }
         },
-        onInactive(val) {
-            if (ended) {
-                ended = val >= 1000
-                if (!ended) {
+        onDragEnd(val) {
+            if (hasEnded) {
+                hasEnded = val >= 1000
+                if (!hasEnded) {
                     play()
                 }
             }
-            if (wasPlaying && !ended) {
+            if (wasPlaying && !hasEnded) {
                 play()
             }
         },
         onChange(val) {
             if (player.paused) {
-                const v = (val * player.duration) / 1000
-                if (v === v) player.currentTime = v
+                const nextTime = (val * player.duration) / 1000
+                if (nextTime === nextTime) player.currentTime = nextTime
             }
         },
     })
 
-    controlContainer.appendChild(controlSlider.element)
+    seekBarContainer.appendChild(seekSlider.element)
 
-    const total = document.createElement('div')
-    total.className = 'audio__item audio__time'
-    total.textContent = player.readyState
+    const durationLabel = document.createElement('div')
+    durationLabel.className = 'audio__item audio__time'
+    durationLabel.textContent = player.readyState
         ? timeString(player.duration)
         : '00:00'
-    root.appendChild(total)
+    container.appendChild(durationLabel)
 
-    const volume = document.createElement('div')
-    volume.className = 'audio__item audio__button audio__volume'
-    root.appendChild(volume)
+    const volumeButton = document.createElement('div')
+    volumeButton.className = 'audio__item audio__button audio__volume'
+    container.appendChild(volumeButton)
 
     const volumeIcon = document.createElement('span')
     volumeIcon.className = 'icon icon--volume-high'
-    volume.appendChild(volumeIcon)
+    volumeButton.appendChild(volumeIcon)
 
-    const volumeContainer = document.createElement('div')
-    volumeContainer.className =
-        'audio__item audio__slider audio__slider--volume'
-    root.appendChild(volumeContainer)
+    const volumeBar = document.createElement('div')
+    volumeBar.className = 'audio__item audio__slider audio__slider--volume'
+    container.appendChild(volumeBar)
 
     let prevVolume = 0
     const volumeSlider = createRangeSlider({
@@ -100,55 +99,55 @@ function createAudioPlayer(player: HTMLAudioElement) {
             }
             player.volume = val
         },
-        onInactive(val) {
+        onDragEnd(val) {
             if (val) {
                 prevVolume = val
             }
         },
     })
-    volumeContainer.appendChild(volumeSlider.element)
+    volumeBar.appendChild(volumeSlider.element)
 
-    listen(volume, 'click', () => {
-        const v = volumeSlider.val()
-        if (v) {
-            prevVolume = v
-            volumeSlider.val(0)
+    listen(volumeButton, 'click', () => {
+        const currentVolume = volumeSlider.getValue()
+        if (currentVolume) {
+            prevVolume = currentVolume
+            volumeSlider.setValue(0)
         } else {
-            volumeSlider.val(prevVolume || 1)
+            volumeSlider.setValue(prevVolume || 1)
         }
     })
 
     listen(player, 'timeupdate', () => {
         const currentTime = player.currentTime
         const duration = player.duration
-        current.textContent = timeString(currentTime)
+        currentTimeLabel.textContent = timeString(currentTime)
         if (!player.paused) {
-            controlSlider.val((currentTime * 1000) / duration)
+            seekSlider.setValue((currentTime * 1000) / duration)
         }
     })
 
     listen(player, 'ended', () => {
         pause()
-        controlSlider.val(1000)
-        ended = true
+        seekSlider.setValue(1000)
+        hasEnded = true
     })
 
     listen(player, 'loadedmetadata', () => {
-        total.textContent = timeString(player.duration)
+        durationLabel.textContent = timeString(player.duration)
     })
 
     function play() {
-        playpauseIcon.className = 'icon icon--pause'
-        ended = false
+        playPauseIcon.className = 'icon icon--pause'
+        hasEnded = false
         player.play()
     }
 
     function pause() {
-        playpauseIcon.className = 'icon icon--play'
+        playPauseIcon.className = 'icon icon--play'
         player.pause()
     }
 
-    listen(playpause, 'click', () => {
+    listen(playPauseButton, 'click', () => {
         if (player.readyState) {
             if (player.paused) {
                 play()
@@ -158,10 +157,10 @@ function createAudioPlayer(player: HTMLAudioElement) {
         }
     })
 
-    playerParent.insertBefore(root, player)
+    playerParent.insertBefore(container, player)
 }
 
-const players = document.querySelectorAll<HTMLAudioElement>('.audio__player')
+const players = document.querySelectorAll<HTMLAudioElement>('.audio__native')
 
 for (let i = 0, n = players.length; i < n; i += 1) {
     createAudioPlayer(players[i]!)

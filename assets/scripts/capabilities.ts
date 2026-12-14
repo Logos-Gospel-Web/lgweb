@@ -1,6 +1,6 @@
 import { noop } from './common'
 
-export const supportPassiveListener = (() => {
+export const supportsPassiveListener = (() => {
     let supportsPassiveOption = false
     try {
         const opts = Object.defineProperty({}, 'passive', {

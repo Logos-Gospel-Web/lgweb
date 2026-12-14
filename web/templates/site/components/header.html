@@ -9,12 +9,12 @@
 {% with link=child.page|page_link %}
 <li class="nav__subitem">
     {% if link %}
-        <a href="{{ link }}{{ url_suffix }}" class="nav__subitem__inner">
-            <span class="nav__subitem__text">{% localize child.title %}</span>
+        <a href="{{ link }}{{ url_suffix }}" class="nav__subitem-link">
+            <span class="nav__subitem-label">{% localize child.title %}</span>
         </a>
     {% else %}
-        <span class="nav__subitem__inner">
-            <span class="nav__subitem__text">{% localize child.title %}</span>
+        <span class="nav__subitem-link">
+            <span class="nav__subitem-label">{% localize child.title %}</span>
         </span>
     {% endif %}
 </li>
@@ -24,15 +24,15 @@
 {% partialdef parent %}
 <li class="nav__item">
     {% if link %}
-        <a href="{{ link }}{{ url_suffix }}" class="nav__item__inner">
-            <span class="nav__item__text">{% localize title %}</span>
+        <a href="{{ link }}{{ url_suffix }}" class="nav__item-link">
+            <span class="nav__item-label">{% localize title %}</span>
             {% if children %}
-                <span class="icon nav__arrow nav__expand"></span>
+                <span class="icon nav__arrow nav__toggle"></span>
             {% endif %}
         </a>
     {% else %}
-        <span class="nav__item__inner{% if children %} nav__expand{% endif %}">
-            <span class="nav__item__text">{% localize title %}</span>
+        <span class="nav__item-link{% if children %} nav__toggle{% endif %}">
+            <span class="nav__item-label">{% localize title %}</span>
             {% if children %}
                 <span class="icon nav__arrow"></span>
             {% endif %}
@@ -69,15 +69,15 @@
 <header>
     <div class="header">
         <div class="header__inner">
-            <div class="header__item header__offcanvas">
-                <div class="header__offcanvas__inner">
-                    <div class="header__offcanvas__icon"></div>
+            <div class="header__item header__drawer">
+                <div class="header__drawer-inner">
+                    <div class="header__drawer-icon"></div>
                 </div>
             </div>
             <div class="header__item header__title">
-                <a class="header__title__link" href="{% url 'home' language %}{{ url_suffix }}">
+                <a class="header__title-link" href="{% url 'home' language %}{{ url_suffix }}">
                     <span>{% translate '聖道福音網' %}</span>
-                    <div class="header__title__subtitle">Logos Gospel Web</div>
+                    <div class="header__title-subtitle">Logos Gospel Web</div>
                 </a>
             </div>
             <div class="header__item header__menu">

@@ -39,7 +39,7 @@ body {
 }
 
 .error__back {
-    @extend .link--hover;
+    @extend .link--subtle;
     display: inline-block;
     color: #333333;
     margin-top: 1.25em;

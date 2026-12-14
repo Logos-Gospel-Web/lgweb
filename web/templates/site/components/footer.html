@@ -2,7 +2,7 @@
 <footer>
     <div class="footer">
         <div>{% blocktranslate with year=now|date:'Y' %}© {{ year }} LOGOS福音網。版權所有。{% endblocktranslate %}</div>
-        <div>Email: <a class="link--hover" href="mailto:{{ contact_email }}">{{ contact_email }}</a> (<a class="link--hover" href="{% url 'contact' language %}{{ url_suffix }}">{% translate '聯絡我們' %}</a>)</div>
+        <div>Email: <a class="link--subtle" href="mailto:{{ contact_email }}">{{ contact_email }}</a> (<a class="link--subtle" href="{% url 'contact' language %}{{ url_suffix }}">{% translate '聯絡我們' %}</a>)</div>
     </div>
 </footer>
 {% include './toolbar.html' %}

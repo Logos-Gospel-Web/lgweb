@@ -1,33 +1,33 @@
-import { listen, listenMany } from './events'
+import { listen, listenAll } from './events'
 
 const MENU_ITEM_HEIGHT = 48
 
 const header = document.querySelector<HTMLElement>('.header')!
-const offcanvas = document.querySelector<HTMLElement>(
-    '.header__offcanvas__inner',
+const drawerButton = document.querySelector<HTMLElement>(
+    '.header__drawer-inner',
 )!
 
-listen(offcanvas, 'click', () => {
+listen(drawerButton, 'click', () => {
     header.classList.toggle('header--expanded')
 })
 
-const expandElems = document.querySelectorAll<HTMLElement>('.nav__expand')
-listenMany(expandElems, 'click', (ev) => {
+const toggleButtons = document.querySelectorAll<HTMLElement>('.nav__toggle')
+listenAll(toggleButtons, 'click', (ev) => {
     ev.preventDefault()
-    const target = ev.currentTarget as HTMLElement
-    const list = (target.nextSibling ||
-        target.parentElement!.nextSibling) as HTMLElement
-    const item = list.parentElement!
+    const toggleButton = ev.currentTarget as HTMLElement
+    const submenu = (toggleButton.nextSibling ||
+        toggleButton.parentElement!.nextSibling) as HTMLElement
+    const navItem = submenu.parentElement!
 
-    const expanded = item.classList.toggle('nav__item--expanded')
-    list.style.maxHeight = expanded
-        ? list.children.length * MENU_ITEM_HEIGHT + 'px'
+    const expanded = navItem.classList.toggle('nav__item--expanded')
+    submenu.style.maxHeight = expanded
+        ? submenu.children.length * MENU_ITEM_HEIGHT + 'px'
         : ''
 })
 
-const closeElems = document.querySelectorAll<HTMLElement>(
-    '.header__title__link, a.nav__item__inner > .nav__item__text, a.nav__subitem__inner',
+const closeTriggers = document.querySelectorAll<HTMLElement>(
+    '.header__title-link, a.nav__item-link > .nav__item-label, a.nav__subitem-link',
 )
-listenMany(closeElems, 'click', () => {
+listenAll(closeTriggers, 'click', () => {
     header.classList.remove('header--expanded')
 })

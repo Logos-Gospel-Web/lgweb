@@ -6,21 +6,21 @@ type Point = {
 }
 
 type DragOptions = {
-    elem: HTMLElement
+    element: HTMLElement
     onStart: (point: Point) => void
     onMove: (point: Point) => void
     onEnd: (preventDefault: () => void) => void
 }
 
-function getPoint(ev: any): Point {
-    return { x: ev.clientX, y: ev.clientY }
+function getPoint(event: MouseEvent | Touch): Point {
+    return { x: event.clientX, y: event.clientY }
 }
 
 export function createDrag(options: DragOptions) {
-    const elem = options.elem
+    const element = options.element
 
     let isMouseDown = false
-    listen(elem, 'mousedown', (ev) => {
+    listen(element, 'mousedown', (ev) => {
         isMouseDown = true
         options.onStart(getPoint(ev))
     })
@@ -38,13 +38,13 @@ export function createDrag(options: DragOptions) {
         }
     })
 
-    let touches = 0
+    let touchCount = 0
     let isTouchDown = false
     function onTouchChange(ev: TouchEvent) {
         if (isTouchDown) {
-            touches = ev.touches.length
-            if (touches) {
-                options.onMove(getPoint(ev.touches[0]))
+            touchCount = ev.touches.length
+            if (touchCount) {
+                options.onMove(getPoint(ev.touches[0]!))
             } else {
                 options.onEnd(() => {
                     ev.preventDefault()
@@ -53,14 +53,14 @@ export function createDrag(options: DragOptions) {
             }
         }
     }
-    listen(elem, 'touchstart', (ev) => {
-        const p = getPoint(ev.touches[0])
-        if (touches) {
-            options.onMove(p)
+    listen(element, 'touchstart', (ev) => {
+        const point = getPoint(ev.touches[0]!)
+        if (touchCount) {
+            options.onMove(point)
         } else {
-            options.onStart(p)
+            options.onStart(point)
         }
-        touches = ev.touches.length
+        touchCount = ev.touches.length
         isTouchDown = true
     })
     listen(document, 'touchmove', onTouchChange)

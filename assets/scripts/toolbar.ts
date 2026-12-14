@@ -1,9 +1,9 @@
 import { listen } from './events'
-import { getQRCode } from './qrcode'
-import { createRangeSlider } from './rangeslider'
+import { renderQRCode } from './qrcode'
+import { createRangeSlider } from './range-slider'
 
-const toolbarLocalStorageKey = 'toolbar'
-const fontSizeLocalStorageKey = 'fontsize'
+const toolbarLocalStorageKey = 'toolbar-expanded'
+const fontSizeLocalStorageKey = 'font-size'
 
 function getInitialFontSize() {
     try {
@@ -21,13 +21,13 @@ function storeFontSize(val: number) {
     }
 }
 
-function registerFontsizeButton(toolbar: HTMLElement) {
+function registerFontSizeButton(toolbar: HTMLElement) {
     const button = document.createElement('div')
-    button.className = 'icon toolbar__fontsize'
+    button.className = 'icon toolbar__font-size'
     toolbar.insertBefore(button, toolbar.firstChild)
 
     const initialValue = getInitialFontSize()
-    const main = document.querySelector<HTMLElement>('.main')!
+    const main = document.querySelector<HTMLElement>('.site-main')!
     const slider = createRangeSlider({
         min: 80,
         max: 160,
@@ -38,39 +38,39 @@ function registerFontsizeButton(toolbar: HTMLElement) {
         },
     })
 
-    const popup = document.querySelector<HTMLElement>('.fontsize')!
+    const popup = document.querySelector<HTMLElement>('.font-size')!
 
-    const editor = document.createElement('div')
-    editor.className = 'fontsize__editor'
-    popup.appendChild(editor)
+    const controls = document.createElement('div')
+    controls.className = 'font-size__controls'
+    popup.appendChild(controls)
 
     const minus = document.createElement('div')
-    minus.className = 'icon fontsize__button fontsize__button--minus'
-    editor.appendChild(minus)
+    minus.className = 'icon font-size__button font-size__button--minus'
+    controls.appendChild(minus)
 
     const sliderContainer = document.createElement('div')
-    sliderContainer.className = 'fontsize__slider'
+    sliderContainer.className = 'font-size__slider'
     sliderContainer.appendChild(slider.element)
-    editor.appendChild(sliderContainer)
+    controls.appendChild(sliderContainer)
 
     const plus = document.createElement('div')
-    plus.className = 'icon fontsize__button fontsize__button--plus'
-    editor.appendChild(plus)
+    plus.className = 'icon font-size__button font-size__button--plus'
+    controls.appendChild(plus)
 
     listen(plus, 'click', () => {
-        slider.val(slider.val() + 10)
+        slider.setValue(slider.getValue() + 10)
     })
 
     listen(minus, 'click', () => {
-        slider.val(slider.val() - 10)
+        slider.setValue(slider.getValue() - 10)
     })
 
     listen(button, 'click', () => {
-        popup.classList.toggle('fontsize--hidden')
+        popup.classList.toggle('font-size--hidden')
     })
 }
 
-function registerQrcodeButton(toolbar: HTMLElement) {
+function registerQRCodeButton(toolbar: HTMLElement) {
     const button = document.createElement('div')
     button.className = 'icon toolbar__qrcode'
     toolbar.insertBefore(button, toolbar.firstChild)
@@ -89,7 +89,7 @@ function registerQrcodeButton(toolbar: HTMLElement) {
 
     listen(button, 'click', () => {
         if (popup.childNodes.length === 1) {
-            const qrcode = getQRCode(location.href)
+            const qrcode = renderQRCode(location.href)
             popup.appendChild(qrcode)
         }
         const qrcodeSize =
@@ -128,7 +128,9 @@ function registerSearchButton(toolbar: HTMLElement) {
     toolbar.appendChild(button)
 
     const container = document.querySelector<HTMLElement>('.search-bar')!
-    const input = container.querySelector<HTMLInputElement>('.search__input')!
+    const input = container.querySelector<HTMLInputElement>(
+        '.search-form__input',
+    )!
     listen(button, 'click', () => {
         container.classList.remove('search-bar--hidden')
         input.focus()
@@ -147,19 +149,19 @@ function registerSearchButton(toolbar: HTMLElement) {
     )
 }
 
-const staffStorageKey = 'staff'
+const editPermissionKey = 'edit-permission'
 
-function getStaffState(): string | null {
+function getEditPermission(): string | null {
     try {
-        return sessionStorage.getItem(staffStorageKey)
+        return sessionStorage.getItem(editPermissionKey)
     } catch (_) {
         return null
     }
 }
 
-function storeStaffState(state: '0' | '1') {
+function storeEditPermission(state: '0' | '1') {
     try {
-        sessionStorage.setItem(staffStorageKey, state)
+        sessionStorage.setItem(editPermissionKey, state)
     } catch (_) {
         return
     }
@@ -174,7 +176,7 @@ function insertEditLink(toolbar: HTMLElement, url: string) {
 }
 
 function registerEditButton(toolbar: HTMLElement) {
-    if (getStaffState() === '0') {
+    if (getEditPermission() === '0') {
         return
     }
 
@@ -189,7 +191,7 @@ function registerEditButton(toolbar: HTMLElement) {
             return
         }
         if (request.status >= 200 && request.status < 300) {
-            storeStaffState('1')
+            storeEditPermission('1')
             let data: { url?: unknown }
             try {
                 data = JSON.parse(request.responseText)
@@ -200,13 +202,13 @@ function registerEditButton(toolbar: HTMLElement) {
                 insertEditLink(toolbar, data.url)
             }
         } else if (request.status === 401 || request.status === 403) {
-            storeStaffState('0')
+            storeEditPermission('0')
         }
     }
     request.send()
 }
 
-let toggleState = false
+let toolbarExpanded = false
 
 function registerToggleButton(toolbar: HTMLElement) {
     const button = document.createElement('div')
@@ -215,24 +217,27 @@ function registerToggleButton(toolbar: HTMLElement) {
 
     listen(button, 'click', () => {
         toolbar.classList.toggle('toolbar--expanded')
-        toggleState = !toggleState
-        localStorage.setItem(toolbarLocalStorageKey, toggleState ? '1' : '0')
+        toolbarExpanded = !toolbarExpanded
+        localStorage.setItem(
+            toolbarLocalStorageKey,
+            toolbarExpanded ? '1' : '0',
+        )
     })
 }
 
 function registerToolbar() {
     const toolbar = document.querySelector('.toolbar') as HTMLElement
 
-    toggleState = localStorage.getItem(toolbarLocalStorageKey) !== '0'
-    if (toggleState) {
+    toolbarExpanded = localStorage.getItem(toolbarLocalStorageKey) !== '0'
+    if (toolbarExpanded) {
         toolbar.classList.add('toolbar--expanded')
     }
     toolbar.style.display = 'block'
 
     registerSearchButton(toolbar)
-    registerQrcodeButton(toolbar)
+    registerQRCodeButton(toolbar)
     registerShareButton(toolbar)
-    registerFontsizeButton(toolbar)
+    registerFontSizeButton(toolbar)
     registerToggleButton(toolbar)
     registerEditButton(toolbar)
 }

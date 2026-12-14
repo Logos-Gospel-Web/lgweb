@@ -28,7 +28,11 @@
     padding-bottom: .4em;
 }
 
-.contact__alert {
+.contact__required {
+    color: red;
+}
+
+.contact__error {
     color: red;
 }
 
@@ -64,13 +68,13 @@
     color: #00cc00;
 }
 
-.contact__success__icon {
+.contact__success-icon {
     @include icons.icon-success;
     display: inline-block;
     margin-right: 0.5em;
 }
 
-.contact__alert__icon {
+.contact__error-icon {
     @include icons.icon-error;
     display: inline-block;
     margin-right: 0.5em;

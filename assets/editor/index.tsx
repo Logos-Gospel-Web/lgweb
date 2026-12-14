@@ -1,31 +1,31 @@
 import { createRoot } from 'react-dom/client'
-import RichtextEditor from './Editor'
+import RichtextEditor from './RichtextEditor'
 
 function initializeExistingTextarea() {
     const textareas = document.querySelectorAll(
-        '.lgweb-richtext-field:not([aria-hidden])',
+        '.richtext-editor__field:not([aria-hidden])',
     )
     for (const textarea of Array.from(textareas)) {
-        const isInEmpty = textarea.closest('.grp-empty-form')
-        if (!isInEmpty) {
+        const isInsideEmptyInlineForm = textarea.closest('.grp-empty-form')
+        if (!isInsideEmptyInlineForm) {
             initializeEditor(textarea as HTMLTextAreaElement)
         }
     }
 }
 
 function listenForDynamicTextarea() {
-    const items = document.querySelectorAll('.grp-items')
+    const inlineGroups = document.querySelectorAll('.grp-items')
     const observer = new MutationObserver(() => initializeExistingTextarea())
-    for (const item of Array.from(items)) {
-        observer.observe(item, { childList: true })
+    for (const inlineGroup of Array.from(inlineGroups)) {
+        observer.observe(inlineGroup, { childList: true })
     }
 }
 
 function initializeEditor(element: HTMLTextAreaElement) {
-    const elem = document.createElement('div')
+    const container = document.createElement('div')
     const { name, value } = element
-    element.replaceWith(elem)
-    const root = createRoot(elem)
+    element.replaceWith(container)
+    const root = createRoot(container)
     root.render(<RichtextEditor name={name} content={value} />)
 }
 

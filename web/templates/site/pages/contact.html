@@ -5,28 +5,30 @@
 {% partialdef label %}
 <div class="contact__label">
     <span>{{ label }}</span>
-    <span class="contact__alert">
+    <span class="contact__required">
         <span> * </span>
         {% if error %}
-            <span class="icon contact__alert__icon"></span>
-            <span>{{ error }}</span>
+            <span class="contact__error">
+                <span class="icon contact__error-icon"></span>
+                <span>{{ error }}</span>
+            </span>
         {% endif %}
     </span>
 </div>
 {% endpartialdef %}
 
 {% block content %}
-<main class="main">
-    <div class="body">
+<main class="site-main">
+    <div class="site-content">
         {% if status %}
             {% if sent %}
                 <div class="contact__status contact__success">
-                    <span class="icon contact__success__icon"></span>
+                    <span class="icon contact__success-icon"></span>
                     <span>{{ status }}</span>
                 </div>
             {% else %}
-                <div class="contact__status contact__alert">
-                    <span class="icon contact__alert__icon"></span>
+                <div class="contact__status contact__error">
+                    <span class="icon contact__error-icon"></span>
                     <span>{{ status }}</span>
                 </div>
             {% endif %}

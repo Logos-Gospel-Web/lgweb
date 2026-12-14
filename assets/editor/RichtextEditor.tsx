@@ -53,20 +53,20 @@ function getCsrfToken() {
     return element ? element.value : ''
 }
 
-function createFormData() {
+function createCsrfFormData() {
     const form = new FormData()
     form.append('csrfmiddlewaretoken', getCsrfToken())
     return form
 }
 
-function createURLSearchParams() {
+function createCsrfSearchParams() {
     const form = new URLSearchParams()
     form.append('csrfmiddlewaretoken', getCsrfToken())
     return form
 }
 
 async function uploadImage(file: File) {
-    const form = createFormData()
+    const form = createCsrfFormData()
     form.append('file', file, file.name)
     const resp = await fetch('/adminapi/document/image', {
         method: 'POST',
@@ -85,7 +85,7 @@ async function uploadImages(files: File[]) {
     )
 }
 
-const CustomParagraph = Paragraph.extend({
+const ParagraphNode = Paragraph.extend({
     parseHTML() {
         return [
             {
@@ -101,7 +101,7 @@ const CustomParagraph = Paragraph.extend({
     },
 })
 
-const Remark = Paragraph.extend({
+const RemarkNode = Paragraph.extend({
     name: 'remark',
     renderHTML({ HTMLAttributes }) {
         return ['p', mergeAttributes(HTMLAttributes, { class: 'remark' }), 0]
@@ -121,7 +121,7 @@ const Remark = Paragraph.extend({
     },
 })
 
-const MessageEnd = Paragraph.extend({
+const MessageEndNode = Paragraph.extend({
     name: 'msgend',
     renderHTML({ HTMLAttributes }) {
         return ['p', mergeAttributes(HTMLAttributes, { class: 'msgend' }), 0]
@@ -161,7 +161,7 @@ function insertImagesToEditor(
     })
 }
 
-const CustomFileHandler = FileHandler.configure({
+const ImageFileHandler = FileHandler.configure({
     allowedMimeTypes: ['image/png', 'image/jpeg', 'image/gif', 'image/webp'],
     onDrop: insertImagesToEditor,
     onPaste: (editor, files, htmlContent) => {
@@ -172,14 +172,14 @@ const CustomFileHandler = FileHandler.configure({
     },
 })
 
-function constructBoxClass(align: string, offset: number) {
+function constructBoxClass(align: string, breakpoint: number) {
     if (align === 'center') {
         return 'box'
     }
-    return `box box--${align}--${offset}`
+    return `box box--${align}--${breakpoint}`
 }
 
-async function importDoc(editor: Editor) {
+async function importWordDocument(editor: Editor) {
     const docFile = await new Promise<File | null>((resolve) => {
         const input = document.createElement('input')
         input.type = 'file'
@@ -205,7 +205,7 @@ async function importDoc(editor: Editor) {
     if (ext !== '.doc' && ext !== '.docx') {
         return
     }
-    const form = createFormData()
+    const form = createCsrfFormData()
     form.append('file', docFile)
     const resp = await fetch('/adminapi/document/import', {
         method: 'POST',
@@ -241,7 +241,7 @@ async function importDoc(editor: Editor) {
     }
 }
 
-async function exportDoc(editor: Editor) {
+async function copyDocumentHtmlToClipboard(editor: Editor) {
     const elements: Record<string, HTMLInputElement> = {}
     let el = editor.view.dom
     while (el) {
@@ -290,7 +290,7 @@ async function exportDoc(editor: Editor) {
     data.language = elements.title.getAttribute('id')!.slice(-2)
 
     data.content = editor.getHTML()
-    const form = createURLSearchParams()
+    const form = createCsrfSearchParams()
     for (const key in data) {
         form.append(key, data[key])
     }
@@ -373,20 +373,23 @@ const Box = Node.create({
 
 const EMPTY_PARAGRAPH = '<p></p>'
 
-const paraStates = Object.entries({
+const blockTypeOptions = Object.entries({
     paragraph: 'Paragraph',
     heading: 'Heading',
     remark: 'Remark',
     msgend: 'Topic End',
 })
 
-const Toolbar: React.FunctionComponent<{ editor: Editor }> = ({ editor }) => {
+const EditorToolbar: React.FunctionComponent<{ editor: Editor }> = ({
+    editor,
+}) => {
     const editorState = useEditorState({
         editor,
         selector: ({ editor }) => ({
-            paraState:
-                paraStates.find(([state]) => editor.isActive(state))?.[1] ||
-                'Paragraph',
+            blockType:
+                blockTypeOptions.find(([state]) =>
+                    editor.isActive(state),
+                )?.[1] || 'Paragraph',
             currentColor: editor.getAttributes('textStyle').color || '#000000',
         }),
     })
@@ -411,7 +414,7 @@ const Toolbar: React.FunctionComponent<{ editor: Editor }> = ({ editor }) => {
         }
     }, [editor])
 
-    const addImage = useCallback(() => {
+    const pickImages = useCallback(() => {
         const input = document.createElement('input')
         input.type = 'file'
         input.multiple = true
@@ -461,13 +464,13 @@ const Toolbar: React.FunctionComponent<{ editor: Editor }> = ({ editor }) => {
     )
 
     return (
-        <div className="lgweb-richtext-toolbar">
+        <div className="richtext-editor__toolbar">
             <MdDocumentScanner
-                onClick={() => importDoc(editor)}
+                onClick={() => importWordDocument(editor)}
                 title="Import Doc"
             />
             <MdFileCopy
-                onClick={() => exportDoc(editor)}
+                onClick={() => copyDocumentHtmlToClipboard(editor)}
                 title="Copy to clipboard (paste on a Word file)"
             />
             <hr />
@@ -482,14 +485,14 @@ const Toolbar: React.FunctionComponent<{ editor: Editor }> = ({ editor }) => {
             <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                     <div
-                        className="lgweb-richtext-button"
+                        className="richtext-editor__button"
                         style={{ width: '120px', border: '1px solid #ccc' }}
                     >
-                        {editorState.paraState}
+                        {editorState.blockType}
                     </div>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent>
-                    {paraStates.map(([key, label]) => (
+                    {blockTypeOptions.map(([key, label]) => (
                         <DropdownMenuItem
                             key={key}
                             onClick={() => editor.commands.setNode(key)}
@@ -524,7 +527,7 @@ const Toolbar: React.FunctionComponent<{ editor: Editor }> = ({ editor }) => {
                 onClick={() => editor.commands.toggleSuperscript()}
                 title="Superscript"
             />
-            <label className="lgweb-color-picker">
+            <label className="richtext-editor__color-picker">
                 <MdFormatColorText title="Color" />
                 <input
                     type="color"
@@ -579,7 +582,7 @@ const Toolbar: React.FunctionComponent<{ editor: Editor }> = ({ editor }) => {
                 onClick={() => editor.chain().focus().toggleOrderedList().run()}
             />
             <hr />
-            <MdImage title="Image" onClick={addImage} />
+            <MdImage title="Image" onClick={pickImages} />
             <hr />
             <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -714,11 +717,11 @@ const Toolbar: React.FunctionComponent<{ editor: Editor }> = ({ editor }) => {
     )
 }
 
-function getLanguage(name: string) {
+function resolveLanguageClass(name: string) {
     if (name.endsWith('_tc')) {
-        return 'tc'
+        return 'richtext-editor__content--zh-hant'
     } else if (name.endsWith('_sc')) {
-        return 'sc'
+        return 'richtext-editor__content--zh-hans'
     } else {
         return ''
     }
@@ -746,7 +749,7 @@ const RichtextEditor: React.FunctionComponent<{
                     openOnClick: false,
                 },
             }),
-            CustomParagraph,
+            ParagraphNode,
             Image.configure({
                 inline: true,
             }),
@@ -763,9 +766,9 @@ const RichtextEditor: React.FunctionComponent<{
             TextAlign.configure({
                 types: ['heading', 'paragraph', 'remark'],
             }),
-            Remark,
-            MessageEnd,
-            CustomFileHandler,
+            RemarkNode,
+            MessageEndNode,
+            ImageFileHandler,
             Box,
             InvisibleCharacters.configure({
                 visible: false,
@@ -774,7 +777,9 @@ const RichtextEditor: React.FunctionComponent<{
         injectCSS: false,
         editorProps: {
             attributes: {
-                class: 'lgweb-richtext-content ' + getLanguage(props.name),
+                class:
+                    'richtext-editor__content ' +
+                    resolveLanguageClass(props.name),
             },
         },
         content: props.content,
@@ -789,7 +794,7 @@ const RichtextEditor: React.FunctionComponent<{
 
     return (
         <>
-            <Toolbar editor={editor} />
+            <EditorToolbar editor={editor} />
             <EditorContent editor={editor} />
             <textarea
                 name={props.name}

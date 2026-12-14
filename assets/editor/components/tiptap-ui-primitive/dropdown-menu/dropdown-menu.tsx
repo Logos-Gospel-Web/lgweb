@@ -1,6 +1,6 @@
 import { forwardRef } from 'react'
 import * as DropdownMenuPrimitive from '@radix-ui/react-dropdown-menu'
-import { cn } from '../../../lib/tiptap-utils'
+import { classNames } from '../../../lib/tiptap-utils'
 
 function DropdownMenu({
     ...props
@@ -39,7 +39,7 @@ const DropdownMenuSubContent = forwardRef<
     const content = (
         <DropdownMenuPrimitive.SubContent
             ref={ref}
-            className={cn('tiptap-dropdown-menu', className)}
+            className={classNames('tiptap-dropdown-menu', className)}
             {...props}
         />
     )
@@ -66,7 +66,7 @@ const DropdownMenuContent = forwardRef<
             ref={ref}
             sideOffset={sideOffset}
             onCloseAutoFocus={(e) => e.preventDefault()}
-            className={cn('tiptap-dropdown-menu', className)}
+            className={classNames('tiptap-dropdown-menu', className)}
             {...props}
         />
     )

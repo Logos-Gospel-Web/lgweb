@@ -13,7 +13,7 @@
     <div>{% blocktranslate with year=child.publish|date:'Y' month=child.publish|date:'n' %}{{ year }}年{{ month }}月{% endblocktranslate %}</div>
     <div class="blog__author">{% localize child.author %}</div>
     <article class="richtext">{{ child.content|localize|preview|safe }}</article>
-    <div class="blog__further">
+    <div class="blog__read-more">
         <a class="link" href="{{ child|page_link:topic.slug }}{{ url_suffix }}">{% translate "(深入瞭解...)" %}</a>
     </div>
 </div>
@@ -21,19 +21,19 @@
 
 {% block content %}
 {% if topic.banner|localize != None %}
-    <div class="page-banner">
+    <div class="banner-page">
         {% include '../components/banner.html' with banner=topic.banner|localize %}
     </div>
 {% endif %}
-<main class="main sidebar-container">
-    <div class="body">
+<main class="site-main sidebar-container">
+    <div class="site-content">
         {% if topic.banner|localize == None %}
             <h1 class="title title--blog">{% localize topic.title %}</h1>
         {% endif %}
         {% if topic_children|length > 1 %}
-            <nav class="blog__nav">
+            <nav class="blog__topic-nav">
                 {% for item in sidebar.children %}
-                    <div class="blog__nav__item">
+                    <div class="blog__topic-nav-item">
                         <span>{{ item|display_prefix:language }} </span>
                         <a class="link" href="{{ item|page_link:topic.slug }}{{ url_suffix }}">{% localize item.title %}</a>
                     </div>

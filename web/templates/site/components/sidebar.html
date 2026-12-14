@@ -1,12 +1,12 @@
 {% load page_link %}
 {% load localize %}
 <aside class="sidebar">
-    <div class="sidebar__content">
+    <div class="sidebar__inner">
         <div class="sidebar__header">
             <div class="sidebar__title">
-                <a class="link--hover" href="{{ sidebar.topic|page_link }}{{ url_suffix }}">{% localize sidebar.topic.title %}</a>
+                <a class="link--subtle" href="{{ sidebar.topic|page_link }}{{ url_suffix }}">{% localize sidebar.topic.title %}</a>
             </div>
         </div>
-        {% include './sidebar_content.html' %}
+        {% include './sidebar_nav.html' %}
     </div>
 </aside>

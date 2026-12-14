@@ -10,7 +10,7 @@
     {% for item in breadcrumb %}
         <span class="breadcrumb__item">
             {% if item.url %}
-                <a class="link--hover" href="{{ item.url }}{{ url_suffix }}">{{ item.title }}</a>
+                <a class="link--subtle" href="{{ item.url }}{{ url_suffix }}">{{ item.title }}</a>
             {% else %}
                 <span>{{ item.title }}</span>
             {% endif %}
@@ -22,19 +22,19 @@
 {% block content %}
 {% with audio_player=message|audio audio=message|audio_dl document=message|document_dl %}
 {% if message.banner|localize != None %}
-    <div class="page-banner">
+    <div class="banner-page">
         {% include '../components/banner.html' with banner=message.banner|localize %}
     </div>
 {% endif %}
-<main class="main sidebar-container">
-    <div class="body">
+<main class="site-main sidebar-container">
+    <div class="site-content">
         {% partial breadcrumb %}
         {% if message.banner|localize == None %}
             <h1 class="title">{% localize message.title %}</h1>
         {% endif %}
         <div class="author">{{ author }}</div>
         {% if audio_player %}
-            <audio class="audio__player" controls>
+            <audio class="audio__native" controls>
                 <source src="{{ audio_player }}" type="audio/mpeg">
             </audio>
         {% endif %}
@@ -47,10 +47,10 @@
             {% endif %}
         </div>
         <article class="richtext">{{ message.content|localize|safe }}</article>
-        <div class="message__ended">{% translate '完' %}</div>
-        <div class="message__footer">{% blocktranslate with year=message.publish|date:'Y' %}© {{ year }} LOGOS福音網。版權所有。{% endblocktranslate %}</div>
-        <div class="message__footer">{% translate '歡迎轉載，但須註明出處及鏈接 (URL) 並保持信息完整。' %}</div>
-        <div class="message__footer">{% translate '鏈接：' %}<a href="{{ path }}{{ url_suffix }}" class="link">{{ full_url }}</a></div>
+        <div class="message__end">{% translate '完' %}</div>
+        <div class="message__copyright">{% blocktranslate with year=message.publish|date:'Y' %}© {{ year }} LOGOS福音網。版權所有。{% endblocktranslate %}</div>
+        <div class="message__copyright">{% translate '歡迎轉載，但須註明出處及鏈接 (URL) 並保持信息完整。' %}</div>
+        <div class="message__copyright">{% translate '鏈接：' %}<a href="{{ path }}{{ url_suffix }}" class="link">{{ full_url }}</a></div>
     </div>
     {% include '../components/sidebar.html' %}
 </main>

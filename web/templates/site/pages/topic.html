@@ -10,7 +10,7 @@
 <tr>
     <td>
         <span>{{ child|display_prefix:language }} </span>
-        <a class="topic__msg" href="{{ child|page_link:topic.slug }}{{ url_suffix }}">{% localize child.title %}</a>
+        <a class="topic__message" href="{{ child|page_link:topic.slug }}{{ url_suffix }}">{% localize child.title %}</a>
         {% if child|is_new:now %}
             <span class="topic__new">NEW</span>
         {% endif %}
@@ -21,7 +21,7 @@
     {% if has_audio %}
         {% if audio %}
             <td>
-                <a class="attachment" href="{{ audio }}" target="_blank" download><span class="icon topic__dl__icon"></span>{% translate '錄音' %}</a>
+                <a class="attachment" href="{{ audio }}" target="_blank" download><span class="icon topic__download-icon"></span>{% translate '錄音' %}</a>
             </td>
         {% else %}
             <td>{% translate '不設錄音' %}</td>
@@ -29,7 +29,7 @@
     {% endif %}
     {% if document %}
         <td>
-            <a class="attachment" href="{{ document }}" target="_blank" download><span class="icon topic__dl__icon"></span>{% translate '文字檔' %}</a>
+            <a class="attachment" href="{{ document }}" target="_blank" download><span class="icon topic__download-icon"></span>{% translate '文字檔' %}</a>
         </td>
     {% else %}
         <td>{% translate '不設文字檔' %}</td>
@@ -41,12 +41,12 @@
 {% block content %}
 {% with description=topic.description|localize end_msg=topic.end_msg|localize %}
 {% if topic.banner|localize != None %}
-    <div class="page-banner">
+    <div class="banner-page">
         {% include '../components/banner.html' with banner=topic.banner|localize %}
     </div>
 {% endif %}
-<main class="main">
-    <div class="body">
+<main class="site-main">
+    <div class="site-content">
         {% if topic.banner|localize == None %}
             <h1 class="title">{% localize topic.title %}</h1>
         {% endif %}

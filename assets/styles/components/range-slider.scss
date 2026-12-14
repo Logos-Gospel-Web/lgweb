@@ -1,4 +1,4 @@
-.slider__range {
+.range-slider__range {
     position: relative;
     width: 100%;
     max-width: 0;
@@ -6,6 +6,6 @@
     transition: max-width .1s linear;
 }
 
-.slider__thumb {
+.range-slider__thumb {
     position: absolute;
 }

@@ -14,7 +14,7 @@
     line-height: 0;
     user-select: none;
 
-    & + .audio__player {
+    & + .audio__native {
         display: none;
     }
 }
@@ -43,7 +43,7 @@
 }
 
 .audio__slider {
-    .slider {
+    .range-slider {
         height: 8px;
         background: #262929;
         border-bottom: #3d3f40 1px solid;
@@ -51,12 +51,12 @@
         border-radius: 2px;
     }
 
-    .slider__range {
+    .range-slider__range {
         background-color: rgba(255, 255, 255, 0.8);
         border-radius: 2px;
     }
 
-    .slider__thumb {
+    .range-slider__thumb {
         display: none;
     }
 }

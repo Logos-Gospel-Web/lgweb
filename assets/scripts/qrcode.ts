@@ -1,4 +1,4 @@
-import { memoize, times } from './common'
+import { memoizeOne, repeat } from './common'
 
 type Version = number
 
@@ -39,11 +39,11 @@ function debugMatrix(matrix: Matrix) {
     console.log(output.join('\n'))
 }
 
-function mul(a: number, b: number) {
+function gfMultiply(a: number, b: number) {
     return a && b ? EXP[(LOG[a]! + LOG[b]!) % 255]! : 0
 }
 
-function div(a: number, b: number) {
+function gfDivide(a: number, b: number) {
     return EXP[(LOG[a]! + LOG[b]! * 254) % 255]!
 }
 
@@ -59,14 +59,14 @@ function polyMul(
         let coeff = 0
         for (let p1index = 0; p1index <= index; p1index++) {
             const p2index = index - p1index
-            coeff ^= mul(poly1[p1index]!, poly2[p2index]!)
+            coeff ^= gfMultiply(poly1[p1index]!, poly2[p2index]!)
         }
         coeffs[index] = coeff
     }
     return coeffs
 }
 
-function polyRest(
+function polyRemainder(
     dividend: Uint8Array | number[],
     divisor: Uint8Array | number[],
 ): Uint8Array {
@@ -76,10 +76,12 @@ function polyRest(
     for (let count = 0; count < quotientLength; count++) {
         // If the first term is 0, we can just skip this iteration
         if (rest[0]) {
-            const factor = div(rest[0], divisor[0]!)
-            const subtr = new Uint8Array(rest.length)
-            subtr.set(polyMul(divisor, [factor]), 0)
-            rest = rest.map((value, index) => value ^ subtr[index]!).slice(1)
+            const factor = gfDivide(rest[0], divisor[0]!)
+            const subtrahend = new Uint8Array(rest.length)
+            subtrahend.set(polyMul(divisor, [factor]), 0)
+            rest = rest
+                .map((value, index) => value ^ subtrahend[index]!)
+                .slice(1)
         } else {
             rest = rest.slice(1)
         }
@@ -87,7 +89,7 @@ function polyRest(
     return rest
 }
 
-const getGeneratorPoly = memoize((degree: number) => {
+const getGeneratorPoly = memoizeOne((degree: number) => {
     let lastPoly = new Uint8Array([1])
     for (let index = 0; index < degree; index++) {
         lastPoly = polyMul(lastPoly, new Uint8Array([1, EXP[index]!]))
@@ -95,7 +97,7 @@ const getGeneratorPoly = memoize((degree: number) => {
     return lastPoly
 })
 
-function getNewMatrix(version: Version): Matrix {
+function createMatrix(version: Version): Matrix {
     const size = version * 4 + 17
     return [
         new Uint8Array(size * size),
@@ -121,8 +123,8 @@ function fillArea(
     }
 }
 
-const getModuleSequence = memoize((version: Version): [number, number][] => {
-    const matrix = getNewMatrix(version)
+const getModuleSequence = memoizeOne((version: Version): [number, number][] => {
+    const matrix = createMatrix(version)
     const [array, offset, size] = matrix
 
     // Finder patterns + divisors
@@ -204,7 +206,7 @@ function getMaskedMatrix(
     maskIndex: number,
 ) {
     const sequence = getModuleSequence(version)
-    const matrix = getNewMatrix(version)
+    const matrix = createMatrix(version)
     const [array, offset] = matrix
     sequence.forEach(([row, column], index) => {
         // Each codeword contains 8 modules, so shifting the index to the
@@ -230,7 +232,7 @@ function getFormatModules(errorLevel: ErrorLevel, maskIndex: number) {
     formatPoly[2] = maskIndex >> 2
     formatPoly[3] = (maskIndex >> 1) & 1
     formatPoly[4] = maskIndex & 1
-    const rest = polyRest(formatPoly, FORMAT_DIVISOR)
+    const rest = polyRemainder(formatPoly, FORMAT_DIVISOR)
     formatPoly.set(rest, 5)
     const maskedFormatPoly = formatPoly.map(
         (bit, index) => bit ^ FORMAT_MASK[index]!,
@@ -309,7 +311,7 @@ function placeFormatModules(
         .forEach((cell, index) => (array[offset(5 - index, 8)] = cell))
 }
 
-function getMaskedQRCode(
+function buildMaskedMatrix(
     version: Version,
     codewords: Uint8Array,
     errorLevel: ErrorLevel,
@@ -407,7 +409,7 @@ function getPenaltyScore(matrix: Matrix) {
     return totalPenalty
 }
 
-function getOptimalMask(
+function findBestMaskedMatrix(
     version: Version,
     codewords: Uint8Array,
     errorLevel: ErrorLevel,
@@ -415,7 +417,7 @@ function getOptimalMask(
     let bestMatrix
     let bestScore = Infinity
     for (let index = 0; index < 8; index++) {
-        const matrix = getMaskedQRCode(version, codewords, errorLevel, index)
+        const matrix = buildMaskedMatrix(version, codewords, errorLevel, index)
         const penaltyScore = getPenaltyScore(matrix)
         if (penaltyScore < bestScore) {
             bestScore = penaltyScore
@@ -426,7 +428,7 @@ function getOptimalMask(
 }
 
 // byte mode
-function getData(
+function encodeByteModeData(
     content: string,
     lengthBits: number,
     dataCodewords: number,
@@ -462,7 +464,7 @@ function getLengthBits(version: Version): number {
     return version > 9 ? 16 : 8 // byte mode
 }
 
-const getAlignmentTracks = memoize((version: Version): number[] => {
+const getAlignmentTracks = memoizeOne((version: Version): number[] => {
     if (version === 1) {
         return []
     }
@@ -470,14 +472,14 @@ const getAlignmentTracks = memoize((version: Version): number[] => {
     const distance = 4 * version + 4 // between first and last pattern
     const step = Math.ceil(distance / intervals / 2) * 2
     return [6].concat(
-        times(
+        repeat(
             intervals,
             (index) => distance + 6 - (intervals - 1 - index) * step,
         ),
     )
 })
 
-const getAvailableModules = memoize((version: Version) => {
+const getAvailableModules = memoizeOne((version: Version) => {
     if (version === 1) {
         return 21 * 21 - 3 * 8 * 8 - 2 * 15 - 1 - 2 * 5
     }
@@ -496,8 +498,8 @@ const getAvailableModules = memoize((version: Version) => {
 
 function getDataCodewords(version: Version, errorLevel: ErrorLevel) {
     const totalCodewords = getAvailableModules(version) >> 3
-    const [blocks, ecBlockSize] = EC_TABLE[version - 1]![errorLevel]
-    return totalCodewords - blocks * ecBlockSize
+    const [ecBlockSize, blockCount] = EC_TABLE[version - 1]![errorLevel]
+    return totalCodewords - blockCount * ecBlockSize
 }
 
 function getCapacity(version: Version, errorLevel: ErrorLevel) {
@@ -520,7 +522,7 @@ function getVersionAndErrorLevel(
             }
         }
     }
-    throw 0
+    throw new Error('QR payload exceeds capacity')
 }
 
 function reorderData(data: Uint8Array, totalBlocks: number) {
@@ -554,7 +556,7 @@ function getECDataForBlock(
 ) {
     const messagePoly = new Uint8Array(length + ecSize)
     messagePoly.set(data.subarray(offset, offset + length), 0)
-    return polyRest(messagePoly, getGeneratorPoly(ecSize))
+    return polyRemainder(messagePoly, getGeneratorPoly(ecSize))
 }
 
 function getECData(data: Uint8Array, totalBlocks: number, ecBlockSize: number) {
@@ -590,11 +592,11 @@ function getCodewords(content: string, minErrorLevel: ErrorLevel) {
     const lengthBits = getLengthBits(version)
 
     const dataCodewords = getDataCodewords(version, errorLevel)
-    const [ecBlockSize, blocks] = EC_TABLE[version - 1]![errorLevel]
+    const [ecBlockSize, blockCount] = EC_TABLE[version - 1]![errorLevel]
 
-    const rawData = getData(content, lengthBits, dataCodewords)
-    const data = reorderData(rawData, blocks)
-    const ecData = getECData(rawData, blocks, ecBlockSize)
+    const rawData = encodeByteModeData(content, lengthBits, dataCodewords)
+    const data = reorderData(rawData, blockCount)
+    const ecData = getECData(rawData, blockCount, ecBlockSize)
 
     const codewords = new Uint8Array(data.length + ecData.length)
     codewords.set(data, 0)
@@ -604,13 +606,13 @@ function getCodewords(content: string, minErrorLevel: ErrorLevel) {
 }
 
 const VERSION_DIVISOR = new Uint8Array([1, 1, 1, 1, 1, 0, 0, 1, 0, 0, 1, 0, 1])
-const getVersionInformation = memoize((version: Version) => {
+const getVersionInformation = memoizeOne((version: Version) => {
     const poly = new Uint8Array(18)
     const binary = version.toString(2).padStart(6, '0')
     for (let i = 0; i < 6; ++i) {
         poly[i] = +binary[i]!
     }
-    poly.set(polyRest(poly, VERSION_DIVISOR), 6)
+    poly.set(polyRemainder(poly, VERSION_DIVISOR), 6)
     return poly
 })
 
@@ -627,7 +629,7 @@ function placeVersionModules(matrix: Matrix) {
     })
 }
 
-function printMatrix(matrix: Matrix) {
+function renderMatrixToCanvas(matrix: Matrix) {
     const [array, offset, size] = matrix
     const canvas = document.createElement('canvas')
     const scale = 64
@@ -646,11 +648,11 @@ function printMatrix(matrix: Matrix) {
     return canvas
 }
 
-export function getQRCode(content: string): HTMLElement {
+export function renderQRCode(content: string): HTMLElement {
     const [codewords, version, errorLevel] = getCodewords(content, L)
-    const matrix = getOptimalMask(version, codewords, errorLevel)
+    const matrix = findBestMaskedMatrix(version, codewords, errorLevel)
 
-    return printMatrix(matrix)
+    return renderMatrixToCanvas(matrix)
 }
 
 const EC_TABLE: [

@@ -19,14 +19,14 @@
 {% partialdef latest_row %}
 <a class="latest__row" href="{{ msg|page_link }}{{ url_suffix }}">
     <div class="latest__date">
-        <span class="latest__date__part">{{ msg.publish|date:'Y' }}<span class="latest__date__label">年</span></span>
-        <span class="latest__date__part">{{ msg.publish|date:'n' }}月</span>
+        <span class="latest__date-part">{{ msg.publish|date:'Y' }}<span class="latest__date-label">年</span></span>
+        <span class="latest__date-part">{{ msg.publish|date:'n' }}月</span>
     </div>
     <div class="latest__divider"></div>
-    <div class="latest__page">
-        <div class="latest__page__inner">
+    <div class="latest__message">
+        <div class="latest__message-inner">
             <div class="latest__title">{% localize msg.title %}</div>
-            <div class="latest__parent">{% localize msg.parent.title %}</div>
+            <div class="latest__topic">{% localize msg.parent.title %}</div>
         </div>
     </div>
     <div class="icon latest__arrow"></div>
@@ -53,13 +53,13 @@
     {% for promotion in promotions %}
         <div class="promo">
             <a class="promo__inner" href="{{ promotion.page|page_link }}{{ url_suffix }}">
-                <div class="promo__left">
-                    <div class="promo__left__inner">
+                <div class="promo__media">
+                    <div class="promo__media-inner">
                         <div class="promo__image" style="background-image:url('{{ promotion.image.url }}')"></div>
                         <div class="promo__alt">{{ promotion.alt }}</div>
                     </div>
                 </div>
-                <div class="promo__right">
+                <div class="promo__body">
                     <div class="promo__title">{{ promotion.title }}</div>
                     <div class="promo__description">{{ promotion.description }}</div>
                 </div>
@@ -71,9 +71,9 @@
 {% endpartialdef %}
 
 {% block content %}
-<main class="main">
+<main class="site-main">
     {% partial slideshow %}
-    <div class="body">
+    <div class="site-content">
         {% partial latest %}
         {% partial promotion %}
     </div>

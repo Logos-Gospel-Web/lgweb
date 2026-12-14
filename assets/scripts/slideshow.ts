@@ -1,5 +1,5 @@
 import { createDrag } from './drag'
-import { listenMany } from './events'
+import { listenAll } from './events'
 
 function registerSlideshow(slideshow: HTMLElement) {
     const slides = slideshow.getElementsByClassName('slideshow__item')
@@ -11,44 +11,44 @@ function registerSlideshow(slideshow: HTMLElement) {
     const firstClone = first.cloneNode(true)
     const lastClone = last.cloneNode(true)
 
-    const filler = document.createElement('div')
-    filler.className = 'slideshow__filler'
+    const track = document.createElement('div')
+    track.className = 'slideshow__track'
 
-    slideshow.insertBefore(filler, first)
+    slideshow.insertBefore(track, first)
     slideshow.insertBefore(lastClone, first)
     slideshow.appendChild(firstClone)
 
-    let cursor = 0
-    let moving = false
-    let holding = false
+    let currentIndex = 0
+    let isAnimating = false
+    let isDragging = false
 
     function sync() {
-        filler.style.marginLeft = -(cursor + 2) * 100 + '%'
-        filler.style.marginRight = '0'
+        track.style.marginLeft = -(currentIndex + 2) * 100 + '%'
+        track.style.marginRight = '0'
     }
 
     sync()
 
     function move(by: number) {
-        if (moving || holding) return
-        moving = true
-        cursor += by
-        filler.style.transitionDuration = '.3s'
+        if (isAnimating || isDragging) return
+        isAnimating = true
+        currentIndex += by
+        track.style.transitionDuration = '.3s'
         sync()
         setTimeout(() => {
-            filler.style.transitionDuration = ''
-            if (cursor === count) {
-                cursor = 0
+            track.style.transitionDuration = ''
+            if (currentIndex === count) {
+                currentIndex = 0
                 sync()
-            } else if (cursor === -1) {
-                cursor = count - 1
+            } else if (currentIndex === -1) {
+                currentIndex = count - 1
                 sync()
             }
-            moving = false
+            isAnimating = false
         }, 300)
     }
 
-    function startMotion() {
+    function startAutoplay() {
         if (interval > 0) {
             return setInterval(() => {
                 move(1)
@@ -62,37 +62,37 @@ function registerSlideshow(slideshow: HTMLElement) {
         }
     }
 
-    let motion = startMotion()
+    let autoplayTimer = startAutoplay()
 
-    function stopMotion() {
-        if (motion !== null) {
-            clearInterval(motion)
-            motion = null
+    function stopAutoplay() {
+        if (autoplayTimer !== null) {
+            clearInterval(autoplayTimer)
+            autoplayTimer = null
         }
     }
 
-    let startX = 0
-    let dx = 0
-    let startTime = 0
+    let dragStartX = 0
+    let dragOffset = 0
+    let dragStartTime = 0
 
-    function startSlide(x: number) {
-        holding = true
-        stopMotion()
-        startX = x
-        dx = 0
-        startTime = Date.now()
+    function beginDrag(x: number) {
+        isDragging = true
+        stopAutoplay()
+        dragStartX = x
+        dragOffset = 0
+        dragStartTime = Date.now()
     }
 
-    function slide() {
-        filler.style.marginRight = dx + 'px'
+    function updateDragOffset() {
+        track.style.marginRight = dragOffset + 'px'
     }
 
-    function stopSlide() {
+    function endDrag() {
         const width = slideshow.getBoundingClientRect().width
-        holding = false
+        isDragging = false
         const endTime = Date.now()
-        const speed = dx / (endTime - startTime)
-        const percent = dx / width
+        const speed = dragOffset / (endTime - dragStartTime)
+        const percent = dragOffset / width
         if (percent < 0) {
             if (percent < -0.5 || percent + (speed + 1) / 4 < -0.5) {
                 move(1)
@@ -108,37 +108,37 @@ function registerSlideshow(slideshow: HTMLElement) {
         } else {
             move(0)
         }
-        if (motion === null) {
-            motion = startMotion()
+        if (autoplayTimer === null) {
+            autoplayTimer = startAutoplay()
         }
     }
 
     createDrag({
-        elem: slideshow,
-        onStart(p) {
-            if (moving || holding) return
-            startSlide(p.x)
+        element: slideshow,
+        onStart(point) {
+            if (isAnimating || isDragging) return
+            beginDrag(point.x)
         },
-        onMove(p) {
-            if (!holding) return
-            dx = p.x - startX
-            slide()
+        onMove(point) {
+            if (!isDragging) return
+            dragOffset = point.x - dragStartX
+            updateDragOffset()
         },
         onEnd(preventDefault) {
-            if (!holding) return
-            if (Math.abs(dx) > 10) preventDefault()
-            setTimeout(stopSlide, 0)
+            if (!isDragging) return
+            if (Math.abs(dragOffset) > 10) preventDefault()
+            setTimeout(endDrag, 0)
         },
     })
 
     const anchors = slideshow.querySelectorAll('a')
-    const anchorPrevent = (ev: Event) => {
-        if (holding && Math.abs(dx) > 10) {
+    const suppressAnchorClick = (ev: Event) => {
+        if (isDragging && Math.abs(dragOffset) > 10) {
             ev.preventDefault()
             ev.stopPropagation()
         }
     }
-    listenMany(anchors, 'click', anchorPrevent)
+    listenAll(anchors, 'click', suppressAnchorClick)
 }
 
 const slideshow = document.querySelector<HTMLElement>('.slideshow')

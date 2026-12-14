@@ -1,6 +1,6 @@
 import { listen } from './events'
 
-function registerSidebar(sidebar: HTMLElement) {
+function setupStickySidebar(sidebar: HTMLElement) {
     const TOP_MARGIN = 72
     const BOTTOM_MARGIN = 64
     const STATE_UNKNOWN = 0
@@ -9,7 +9,7 @@ function registerSidebar(sidebar: HTMLElement) {
     const STATE_BOTTOM = 3
 
     const container = sidebar.parentElement!
-    const body = container.parentElement!
+    const layout = container.parentElement!
 
     let prevTop = container.getBoundingClientRect().top
     let state = STATE_UNKNOWN
@@ -92,19 +92,19 @@ function registerSidebar(sidebar: HTMLElement) {
 
     listen(window, 'scroll', onScroll, true)
 
-    const close = sidebar.querySelector<HTMLElement>('.sidebar__close')
+    const closeButton = sidebar.querySelector<HTMLElement>('.sidebar__close')
     function onClose() {
-        body.classList.add('sidebar-container--closed')
+        layout.classList.add('sidebar-container--closed')
         window.removeEventListener('scroll', onScroll)
     }
-    if (close) {
-        listen(close, 'click', onClose)
+    if (closeButton) {
+        listen(closeButton, 'click', onClose)
     }
     onScroll()
 }
 
-const sidebar = document.querySelector<HTMLElement>('.sidebar__content')
+const sidebar = document.querySelector<HTMLElement>('.sidebar__inner')
 
 if (sidebar) {
-    registerSidebar(sidebar)
+    setupStickySidebar(sidebar)
 }
