@@ -23,5 +23,6 @@ admin.site.login = login_wrapper(admin.site.login)
 urlpatterns = [
     path('grappelli/', include('grappelli.urls')), # grappelli URLS
     path('admin/', admin.site.urls),
-    path('', include('app.urls')),
+    path('', include('apps.ops.urls')),
+    path('', include('apps.content.urls')),
 ]
