@@ -19,14 +19,14 @@ def admin_api(fn):
             return HttpResponse(status=401)
         if request.method == 'OPTIONS':
             return HttpResponse(status=204)
-        if request.method != 'POST':
-            return HttpResponse(status=405)
         return fn(request, *args, **kwargs)
 
     return wrap
 
 @admin_api
 def upload_doc_image_api(request: HttpRequest):
+    if request.method != 'POST':
+        return HttpResponse(status=405)
     file = request.FILES['file']
     ext = Path(file.name).suffix
 
@@ -41,6 +41,8 @@ def upload_doc_image_api(request: HttpRequest):
 
 @admin_api
 def import_doc_api(request: HttpRequest):
+    if request.method != 'POST':
+        return HttpResponse(status=405)
     file = request.FILES['file']
     html = import_doc(file)
 
@@ -58,6 +60,8 @@ def import_doc_api(request: HttpRequest):
 
 @admin_api
 def copy_doc_api(request: HttpRequest):
+    if request.method != 'POST':
+        return HttpResponse(status=405)
     data = request.POST
     language = data['language']
     content = data['content']
@@ -87,6 +91,8 @@ def copy_doc_api(request: HttpRequest):
 
 @admin_api
 def get_preview_link(request: HttpRequest):
+    if request.method != 'POST':
+        return HttpResponse(status=405)
     data = request.POST
     language = 'sc'
     position = int(data['position']) if 'position' in data else None
@@ -138,9 +144,8 @@ def get_edit_url(request_path: str) -> str | None:
 
     return None
 
+@admin_api
 def edit_url_api(request: HttpRequest):
-    if not request.user.is_active or not request.user.is_staff:
-        return HttpResponse(status=401)
     if request.method != 'GET':
         return HttpResponse(status=405)
 
