@@ -40,10 +40,12 @@ services:
             caddyfile: |
                 ${WEB_URL} {
                     header -Server
+                    header -Via
                     reverse_proxy lgweb-server:8000
                 }
                 ${GOATCOUNTER_HOSTNAME} {
                     header -Server
+                    header -Via
                     reverse_proxy lgweb-server:8002
                 }
 
