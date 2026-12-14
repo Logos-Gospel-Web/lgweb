@@ -5,8 +5,8 @@ from django.db.models import signals
 from django.dispatch import receiver
 
 from apps.content.models import Banner
-from packages.core.random_string import random_alphanumeric
-from packages.infrastructure.subfont import create_font_subset
+from packages.core.random_alphanumeric import random_alphanumeric
+from packages.infrastructure.font_subset import create_font_subset
 
 
 @receiver(signals.pre_save, sender=Banner)

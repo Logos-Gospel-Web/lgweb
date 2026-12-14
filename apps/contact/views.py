@@ -7,8 +7,8 @@ import re
 
 from packages.core.lang import Language
 from apps.contact.models import Contact
-from apps.content.services.client_info import get_request_ip
-from packages.infrastructure.send_email import send_contact_email
+from apps.content.services.request_info import get_request_ip
+from packages.infrastructure.email_notifications import send_contact_notification
 from packages.core.http.cache import use_cache
 from packages.core.http.context import SiteContext, with_site_context, format_page_title
 from packages.core.http.responses import SeeOtherResponse
@@ -105,7 +105,7 @@ def contact_page(request: HttpRequest, context: SiteContext, lang: Language) -> 
                     ip_address=get_request_ip(request),
                     language=lang,
                 )
-                send_contact_email(contact_id, context.base_url, values['name'], values['email'], values['comment'])
+                send_contact_notification(contact_id, context.base_url, values['name'], values['email'], values['comment'])
 
         if not failed:
             resp = SeeOtherResponse(request.path)
