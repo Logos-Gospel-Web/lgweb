@@ -14,7 +14,7 @@
     display: block;
     @extend .link--plain;
     padding: 12px;
-    background: #fff;
+    background: theme("white");
     border: 1px solid #e0e1e1;
     border-radius: 4px;
     box-shadow: shadow(1);
@@ -67,7 +67,7 @@
 }
 
 .search__pagination-current {
-    background-color: #aa78b9;
-    border-color: #aa78b9;
-    color: #fff;
+    background-color: theme("primary");
+    border-color: theme("primary");
+    color: theme("white");
 }
