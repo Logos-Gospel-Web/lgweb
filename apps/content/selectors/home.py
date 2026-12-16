@@ -1,5 +1,5 @@
 from apps.content.models import HomeBanner, Promotion
-from apps.content.services.messages import get_messages
+from apps.content.selectors.messages import get_messages
 from packages.core.lang import Language
 
 

@@ -2,7 +2,6 @@ from django.http import HttpRequest, HttpResponse
 from django.shortcuts import render
 
 from apps.content.services.author import format_author
-from apps.content.services.messages import get_messages
 from apps.content.selectors.pages import get_message
 from packages.core.http.cache import use_cache
 from packages.core.http.context import SiteContext, RouteNotFoundError, with_site_context, format_page_title

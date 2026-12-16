@@ -1,7 +1,7 @@
 from django.db.models import Prefetch
 
 from apps.content.models import Topic
-from apps.content.services.messages import get_messages
+from apps.content.selectors.messages import get_messages
 from packages.core.lang import localized_field_name
 
 
