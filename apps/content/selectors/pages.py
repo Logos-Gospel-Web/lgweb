@@ -5,11 +5,11 @@ from apps.content.services.messages import get_messages
 from packages.core.lang import localized_field_name
 
 
-def get_topic_by_slug(slug, lang, now, with_children=True):
+def get_topic_by_slug(slug, lang, now, with_messages=True):
     res = Topic.objects\
         .exclude(**{localized_field_name('title', lang): ''})
 
-    if with_children:
+    if with_messages:
         msgs = get_messages(lang, now, require_visible_topic=False)
         res = res.prefetch_related(Prefetch('messages', queryset=msgs))
 

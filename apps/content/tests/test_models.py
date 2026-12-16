@@ -48,7 +48,7 @@ class MessageModelTests(TestCase):
 
         delete.assert_called_once_with([message_id])
 
-    def test_deleting_topic_notifies_for_children(self):
+    def test_deleting_topic_notifies_for_messages(self):
         topic = self.make_topic()
         message = self.make_message(topic)
         message_id = message.id

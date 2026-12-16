@@ -29,13 +29,13 @@ def build_breadcrumb(topic, menu, lang):
 
 
 def build_sidebar(topic):
-    children = topic.messages.all()
+    messages = topic.messages.all()
     if topic.use_blog_layout:
-        children = children[::-1]
+        messages = messages[::-1]
 
     return {
         'topic': topic,
-        'children': children,
+        'messages': messages,
     }
 
 

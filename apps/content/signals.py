@@ -19,12 +19,12 @@ def banner_pre_save(sender, instance, **kwargs):
             instance.subset_font.delete(save=False)
 
         font_file: UploadedFile = instance.font_file.file # TemporaryUploadedFile
-        subfont_name = random_alphanumeric() + Path(instance.font_file.name).suffix
-        subfont_file = TemporaryUploadedFile(subfont_name, font_file.content_type, 0, font_file.charset, font_file.content_type_extra)
-        create_font_subset(font_file.file.name, subfont_file.file.name, instance.title)
-        subfont_file.size = os.path.getsize(subfont_file.file.name)
-        instance.subset_font.name = subfont_name
-        instance.subset_font.file = subfont_file
+        subset_font_name = random_alphanumeric() + Path(instance.font_file.name).suffix
+        subset_font_file = TemporaryUploadedFile(subset_font_name, font_file.content_type, 0, font_file.charset, font_file.content_type_extra)
+        create_font_subset(font_file.file.name, subset_font_file.file.name, instance.title)
+        subset_font_file.size = os.path.getsize(subset_font_file.file.name)
+        instance.subset_font.name = subset_font_name
+        instance.subset_font.file = subset_font_file
         instance.subset_font._committed = False
     elif instance.subset_font:
         instance.subset_font.delete(save=False)

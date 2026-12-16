@@ -6,17 +6,17 @@
 {% load page_link %}
 
 {% partialdef row %}
-{% with audio=child|audio_dl document=child|document_dl %}
+{% with audio=message|audio_dl document=message|document_dl %}
 <tr>
     <td>
-        <span>{{ child|display_prefix:language }} </span>
-        <a class="topic__message" href="{{ child|page_link:topic.slug }}{{ url_suffix }}">{% localize child.title %}</a>
-        {% if child|is_published_this_month:now %}
+        <span>{{ message|display_prefix:language }} </span>
+        <a class="topic__message" href="{{ message|page_link:topic.slug }}{{ url_suffix }}">{% localize message.title %}</a>
+        {% if message|is_published_this_month:now %}
             <span class="topic__new">NEW</span>
         {% endif %}
     </td>
     {% if author_label %}
-        <td>{% localize child.author %}</td>
+        <td>{% localize message.author %}</td>
     {% endif %}
     {% if has_audio %}
         {% if audio %}
@@ -72,7 +72,7 @@
                 </tr>
             </thead>
             <tbody>
-                {% for child in topic_children %}
+                {% for message in topic_messages %}
                     {% partial row %}
                 {% endfor %}
             </tbody>

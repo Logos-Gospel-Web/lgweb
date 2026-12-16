@@ -2,7 +2,7 @@
 {% load localize %}
 {% load message %}
 <nav>
-    {% for item in sidebar.children %}
+    {% for item in sidebar.messages %}
         <a class="sidebar__item{% if message.id == item.id %} sidebar__item--active{% endif %}" href="{{ item|page_link:sidebar.topic.slug }}{{ url_suffix }}">{{ item|full_title:language }}</a>
     {% endfor %}
 </nav>
