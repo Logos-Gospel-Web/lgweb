@@ -26,7 +26,7 @@ WORKDIR /lgweb
 
 ENV TZ=Asia/Hong_Kong
 
-RUN apk add --no-cache 'abiword' 'abiword-plugin-openxml' 'build-base' 'gettext' 'python3' 'py3-pip' 'tzdata' &&\
+RUN apk add --no-cache 'build-base' 'gettext' 'python3' 'py3-pip' 'tzdata' &&\
     ln -sf /usr/bin/python3 /usr/bin/python &&\
     ln -sf /usr/bin/pip3 /usr/bin/pip &&\
     pip install gunicorn --break-system-packages

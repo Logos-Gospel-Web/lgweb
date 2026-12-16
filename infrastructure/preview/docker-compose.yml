@@ -33,6 +33,7 @@ services:
             - ALLOWED_HOSTS=*
             - MEILI_URL=http://meilisearch:7700
             - MEILI_MASTER_KEY=qwertyuiop1234567890
+            - ABIWORD_URL=http://abiword:8080
         build:
             <<: *build
             target: main
@@ -48,6 +49,7 @@ services:
             - MAIN_URL=main:8000
             - MEILI_URL=http://meilisearch:7700
             - MEILI_MASTER_KEY=qwertyuiop1234567890
+            - ABIWORD_URL=http://abiword:8080
 
     cron:
         <<: *main
@@ -59,6 +61,10 @@ services:
         build:
             <<: *build
             target: cron
+
+    abiword:
+        image: ghcr.io/logos-gospel-web/abiword:latest
+        restart: unless-stopped
 
     goatcounter:
         image: ghcr.io/logos-gospel-web/goatcounter:latest
