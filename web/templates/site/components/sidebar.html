@@ -1,5 +1,6 @@
 {% load page_link %}
 {% load localize %}
+{% load message %}
 <aside class="sidebar">
     <div class="sidebar__inner">
         <div class="sidebar__header">
@@ -7,6 +8,10 @@
                 <a class="link--subtle" href="{{ sidebar.topic|page_link }}{{ url_suffix }}">{% localize sidebar.topic.title %}</a>
             </div>
         </div>
-        {% include './sidebar_nav.html' %}
+        <nav>
+            {% for item in sidebar.messages %}
+                <a class="sidebar__item{% if message.id == item.id %} sidebar__item--active{% endif %}" href="{{ item|page_link:sidebar.topic.slug }}{{ url_suffix }}">{{ item|full_title:language }}</a>
+            {% endfor %}
+        </nav>
     </div>
 </aside>
