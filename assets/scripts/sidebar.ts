@@ -9,7 +9,6 @@ function setupStickySidebar(sidebar: HTMLElement) {
     const STATE_BOTTOM = 3
 
     const container = sidebar.parentElement!
-    const layout = container.parentElement!
 
     let prevTop = container.getBoundingClientRect().top
     let state = STATE_UNKNOWN
@@ -91,15 +90,6 @@ function setupStickySidebar(sidebar: HTMLElement) {
     }
 
     listen(window, 'scroll', onScroll, true)
-
-    const closeButton = sidebar.querySelector<HTMLElement>('.sidebar__close')
-    function onClose() {
-        layout.classList.add('sidebar-container--closed')
-        window.removeEventListener('scroll', onScroll)
-    }
-    if (closeButton) {
-        listen(closeButton, 'click', onClose)
-    }
     onScroll()
 }
 

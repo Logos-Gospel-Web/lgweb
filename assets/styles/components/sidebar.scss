@@ -30,22 +30,6 @@
     }
 }
 
-
-.sidebar-container--closed {
-    max-width: 1080px;
-    display: block;
-
-    .sidebar {
-        display: none;
-    }
-
-    .site-content {
-        display: block;
-        padding-right: 0;
-        width: auto;
-    }
-}
-
 .sidebar__inner {
     width: inherit;
     border-left: 2px solid theme("primary");
