@@ -1,6 +1,6 @@
 from pathlib import Path
 from django.core.exceptions import ObjectDoesNotExist
-from django.urls import Resolver404, path, resolve, reverse
+from django.urls import Resolver404, resolve, reverse
 from django.utils import timezone, translation
 from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.core.files.storage import default_storage

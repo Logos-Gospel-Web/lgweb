@@ -55,7 +55,7 @@ def make_id_field():
 
 
 def format_multilingual(self, field: str):
-    return ' / '.join((getattr(self, localized_field_name(field, lang)) or f'<empty>' for lang in LANGUAGES))
+    return ' / '.join((getattr(self, localized_field_name(field, lang)) or '<empty>' for lang in LANGUAGES))
 
 
 def model(*, multilingual: list[str] = [], base: type[models.Model] = CacheInvalidationModel):
