@@ -1,6 +1,6 @@
 import os
 
 if os.environ.get('MODE') == 'production':
-    from .production import *
+    from .production import *  # noqa: F403
 else:
-    from .development import *
+    from .development import *  # noqa: F403

@@ -74,7 +74,7 @@ class SiteContext:
         return vars(self)
 
 def _parse_preferred_language(accept: str) -> str:
-    for lang, _ in parse_accept_lang_header(accept):
+    for lang, _quality in parse_accept_lang_header(accept):
         if lang in ('zh-hk', 'zh-mo', 'zh-tw', 'zh-hant'):
             return 'tc'
         elif lang in ('zh-cn', 'zh-my', 'zh-sg', 'zh-hans'):

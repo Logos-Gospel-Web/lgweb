@@ -26,9 +26,9 @@ def _generate_png(input: str, size: int, output: Path):
     )
 
 def _generate_favicons(output_dir: Path):
-    icon_template = get_template(f'favicons/any')
-    maskable_template = get_template(f'favicons/maskable')
-    rounded_template = get_template(f'favicons/rounded')
+    icon_template = get_template('favicons/any')
+    maskable_template = get_template('favicons/maskable')
+    rounded_template = get_template('favicons/rounded')
     contexts = { lang: { 'text_template': f'./{lang}' } for lang in LANGUAGES }
     plain_svgs = { lang: icon_template.render(context) for lang, context in contexts.items() }
     maskable_svgs = { lang: maskable_template.render(context) for lang, context in contexts.items() }

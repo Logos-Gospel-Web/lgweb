@@ -1,6 +1,4 @@
-from functools import reduce
 import math
-from django.db.models import Q
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import render, redirect
 from django.utils.translation import gettext as _

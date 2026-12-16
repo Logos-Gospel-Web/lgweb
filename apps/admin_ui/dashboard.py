@@ -32,7 +32,6 @@ class CustomIndexDashboard(Dashboard):
             models=('django.contrib.*',),
         ))
 
-        request = context['request']
         links = []
 
         links.append({
