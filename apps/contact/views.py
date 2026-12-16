@@ -7,7 +7,7 @@ import re
 
 from packages.core.lang import Language
 from apps.contact.models import Contact
-from apps.content.services.request_info import get_request_ip
+from packages.core.http.request import get_request_ip
 from packages.infrastructure.email_notifications import send_contact_notification
 from packages.core.http.cache import use_cache
 from packages.core.http.context import SiteContext, with_site_context, format_page_title

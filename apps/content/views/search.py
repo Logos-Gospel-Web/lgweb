@@ -7,7 +7,7 @@ from django.utils.translation import gettext as _
 from django.urls import reverse
 
 from packages.core.lang import Language
-from ..services.messages import get_messages
+from ..selectors.messages import get_messages
 from apps.search.services import search_messages
 from packages.core.http.context import SiteContext, format_page_title, with_site_context
 from packages.core.http.responses import SeeOtherResponse
