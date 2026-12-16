@@ -1,0 +1,89 @@
+name: Copy DB to Edge
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: copy-db-to-edge
+  cancel-in-progress: false
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Checkout current branch
+        uses: actions/checkout@v7
+
+      - name: Set up docker context over SSH authentication
+        shell: sh
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          ssh-keyscan -p 22 "$SSH_HOST" > ~/.ssh/known_hosts
+          docker context create remote --docker "host=ssh://$SSH_USERNAME@$SSH_HOST"
+          docker context use remote
+        env:
+          SSH_HOST: ${{ vars.SSH_HOST }}
+          SSH_USERNAME: ${{ vars.SSH_USERNAME }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+
+      - name: Export database
+        shell: sh
+        run: |
+          docker compose exec -T main python -c "import sqlite3; src = sqlite3.connect('/db/db.sqlite3'); dst = sqlite3.connect('/db/.export-db.sqlite3'); src.backup(dst); dst.close(); src.close()"
+          docker compose exec -T main cat /db/.export-db.sqlite3 > db.sqlite3
+          docker compose exec -T main rm -f /db/.export-db.sqlite3
+        env:
+          COMPOSE_PROJECT_NAME: lgweb
+          COMPOSE_FILE: ./infrastructure/production/docker-compose.yml
+
+      - name: Upload database artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: db-sqlite3
+          path: db.sqlite3
+          retention-days: 1
+
+      - name: Cleanup
+        if: always()
+        shell: sh
+        run: |
+          rm -f ~/.ssh/id_rsa
+
+  import:
+    needs:
+      - export
+    runs-on: ubuntu-latest
+    environment: edge
+    steps:
+      - name: Download database artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: db-sqlite3
+
+      - name: Set up docker context over SSH authentication
+        shell: sh
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          ssh-keyscan -p 22 "${{ vars.SSH_HOST }}" > ~/.ssh/known_hosts
+
+      - name: Import database
+        shell: sh
+        run: |
+          ssh ${{ vars.SSH_USERNAME }}@${{ vars.SSH_HOST }} 'rm -f /opt/lgweb/db/db.sqlite3 /opt/lgweb/db/db.sqlite3-wal /opt/lgweb/db/db.sqlite3-shm'
+          scp db.sqlite3 ${{ vars.SSH_USERNAME }}@${{ vars.SSH_HOST }}:/opt/lgweb/db/db.sqlite3
+
+      - name: Cleanup
+        if: always()
+        shell: sh
+        run: |
+          rm -f ~/.ssh/id_rsa
