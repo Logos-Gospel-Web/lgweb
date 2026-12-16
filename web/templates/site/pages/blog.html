@@ -8,13 +8,13 @@
 {% partialdef item %}
 <div class="blog">
     <h2 class="blog__title">
-        <a class="link" href="{{ child|page_link:topic.slug }}{{ url_suffix }}">{% localize child.title %}</a>
+        <a class="link" href="{{ message|page_link:topic.slug }}{{ url_suffix }}">{% localize message.title %}</a>
     </h2>
-    <div>{% blocktranslate with year=child.publish_date|date:'Y' month=child.publish_date|date:'n' %}{{ year }}年{{ month }}月{% endblocktranslate %}</div>
-    <div class="blog__author">{% localize child.author %}</div>
-    <article class="richtext">{{ child.content|localize|preview|safe }}</article>
+    <div>{% blocktranslate with year=message.publish_date|date:'Y' month=message.publish_date|date:'n' %}{{ year }}年{{ month }}月{% endblocktranslate %}</div>
+    <div class="blog__author">{% localize message.author %}</div>
+    <article class="richtext">{{ message.content|localize|preview|safe }}</article>
     <div class="blog__read-more">
-        <a class="link" href="{{ child|page_link:topic.slug }}{{ url_suffix }}">{% translate "(深入瞭解...)" %}</a>
+        <a class="link" href="{{ message|page_link:topic.slug }}{{ url_suffix }}">{% translate "(深入瞭解...)" %}</a>
     </div>
 </div>
 {% endpartialdef %}
@@ -30,9 +30,9 @@
         {% if topic.banner|localize == None %}
             <h1 class="title title--blog">{% localize topic.title %}</h1>
         {% endif %}
-        {% if topic_children|length > 1 %}
+        {% if topic_messages|length > 1 %}
             <nav class="blog__topic-nav">
-                {% for item in sidebar.children %}
+                {% for item in sidebar.messages %}
                     <div class="blog__topic-nav-item">
                         <span>{{ item|display_prefix:language }} </span>
                         <a class="link" href="{{ item|page_link:topic.slug }}{{ url_suffix }}">{% localize item.title %}</a>
@@ -40,7 +40,7 @@
                 {% endfor %}
             </nav>
         {% endif %}
-        {% for child in topic_children reversed %}
+        {% for message in topic_messages reversed %}
             {% partial item %}
         {% endfor %}
     </div>

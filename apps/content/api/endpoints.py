@@ -127,7 +127,7 @@ def get_edit_url(request_path: str) -> str | None:
     try:
         if name == 'topic':
             topic = get_topic_by_slug(
-                kwargs['slug'], kwargs['lang'], timezone.now(), with_children=False,
+                kwargs['slug'], kwargs['lang'], timezone.now(), with_messages=False,
             )
             return reverse('admin:app_topic_change', args=[topic.id])
         if name == 'message':
