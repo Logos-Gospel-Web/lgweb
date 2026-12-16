@@ -38,16 +38,26 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build and push ${{ matrix.arch }} images
+        id: bake
         uses: docker/bake-action@v7
         with:
           files: ./infrastructure/production/docker-bake.hcl
-          push: true
           vars: |
             NAV_THRESHOLD=${{ vars.NAV_THRESHOLD }}
-            IMAGE_TAG=${{ github.sha }}-${{ matrix.arch }}
             CACHE_SUFFIX=-${{ matrix.arch }}
           set: |
             *.platform=${{ matrix.platform }}
+
+      - name: Save build metadata
+        env:
+          METADATA: ${{ steps.bake.outputs.metadata }}
+        run: printf '%s\n' "${METADATA}" > "metadata-${{ matrix.arch }}.json"
+
+      - name: Upload build metadata
+        uses: actions/upload-artifact@v7
+        with:
+          name: metadata-${{ matrix.arch }}
+          path: metadata-${{ matrix.arch }}.json
 
   merge:
     needs:
@@ -64,6 +74,13 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Download build metadata
+        uses: actions/download-artifact@v8
+        with:
+          pattern: metadata-*
+          path: metadata
+          merge-multiple: true
+
       - name: Create multi-architecture manifests
         env:
           REGISTRY: ghcr.io/logos-gospel-web
@@ -73,11 +90,18 @@ jobs:
             refs/heads/develop) tags="edge" ;;
             *)                  tags="" ;;
           esac
+          tags="${tags} ${{ github.sha }}"
           for tag in ${tags}; do
             for image in server main cron; do
+              amd64_digest="$(jq -r --arg image "${image}" '.[$image]["containerimage.digest"]' metadata/metadata-amd64.json)"
+              arm64_digest="$(jq -r --arg image "${image}" '.[$image]["containerimage.digest"]' metadata/metadata-arm64.json)"
+              if [ -z "${amd64_digest}" ] || [ "${amd64_digest}" = "null" ] || [ -z "${arm64_digest}" ] || [ "${arm64_digest}" = "null" ]; then
+                echo "Missing digest for ${image}" >&2
+                exit 1
+              fi
               docker buildx imagetools create \
                 -t "${REGISTRY}/lgweb-${image}:${tag}" \
-                "${REGISTRY}/lgweb-${image}:${{ github.sha }}-amd64" \
-                "${REGISTRY}/lgweb-${image}:${{ github.sha }}-arm64"
+                "${REGISTRY}/lgweb-${image}@${amd64_digest}" \
+                "${REGISTRY}/lgweb-${image}@${arm64_digest}"
             done
           done

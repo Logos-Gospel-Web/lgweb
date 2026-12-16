@@ -2,10 +2,6 @@ variable "REGISTRY" {
   default = "ghcr.io/logos-gospel-web"
 }
 
-variable "IMAGE_TAG" {
-  default = "latest"
-}
-
 variable "NAV_THRESHOLD" {
   default = ""
 }
@@ -35,20 +31,20 @@ target "_common" {
 target "server" {
   inherits = ["_common"]
   target   = "server"
-  tags     = ["${REGISTRY}/lgweb-server:${IMAGE_TAG}"]
+  output   = ["type=image,push=true,push-by-digest=true,name=${REGISTRY}/lgweb-server"]
   cache-to = ["type=gha,mode=max,scope=lgweb-server${CACHE_SUFFIX}"]
 }
 
 target "main" {
   inherits = ["_common"]
   target   = "main"
-  tags     = ["${REGISTRY}/lgweb-main:${IMAGE_TAG}"]
+  output   = ["type=image,push=true,push-by-digest=true,name=${REGISTRY}/lgweb-main"]
   cache-to = ["type=gha,mode=max,scope=lgweb-main${CACHE_SUFFIX}"]
 }
 
 target "cron" {
   inherits = ["_common"]
   target   = "cron"
-  tags     = ["${REGISTRY}/lgweb-cron:${IMAGE_TAG}"]
+  output   = ["type=image,push=true,push-by-digest=true,name=${REGISTRY}/lgweb-cron"]
   cache-to = ["type=gha,mode=max,scope=lgweb-cron${CACHE_SUFFIX}"]
 }
