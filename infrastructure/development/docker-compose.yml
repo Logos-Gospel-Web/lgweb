@@ -43,6 +43,7 @@ services:
             - GOATCOUNTER_HOSTNAME=localhost:8002
             - MEILI_URL=http://meilisearch:7700
             - MEILI_MASTER_KEY=qwertyuiop1234567890
+            - ABIWORD_URL=http://abiword:8080
             - PYTHONUNBUFFERED=1
         volumes:
             - ../../:/lgweb/
@@ -76,6 +77,10 @@ services:
                 cd /lgweb/assets &&
                 npm i --omit=dev &&
                 npx rspack --mode=development --watch --env output=/compiled
+
+    abiword:
+        image: ghcr.io/logos-gospel-web/abiword:latest
+        restart: unless-stopped
 
     goatcounter:
         image: ghcr.io/logos-gospel-web/goatcounter:latest

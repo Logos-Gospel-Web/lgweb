@@ -1,12 +1,5 @@
-import tempfile
-import os
 from typing import List
-from django.conf import settings
-from django.core.files.uploadedfile import UploadedFile
 from django.utils.translation import gettext as _
-from pathlib import Path
-import subprocess
-import sys
 import regex as re
 from bs4 import BeautifulSoup, NavigableString
 from cssutils import parseStyle
@@ -117,23 +110,6 @@ class Document:
         root.append(tag)
 
         return str(root)
-
-def convert_document_to_html(uploaded_file: UploadedFile) -> str | None:
-    ext = Path(uploaded_file.name).suffix
-    with tempfile.NamedTemporaryFile(suffix=ext, dir=settings.FILE_UPLOAD_TEMP_DIR) as input_file:
-        for chunk in uploaded_file.chunks():
-            input_file.write(chunk)
-        fd, output_file_name = tempfile.mkstemp(suffix='.html', dir=settings.FILE_UPLOAD_TEMP_DIR, text=True)
-        os.close(fd)
-        try:
-            res = subprocess.run(['abiword', '-t', 'html', '-o', output_file_name, input_file.name], stdout=sys.stdout, stderr=sys.stderr)
-            if res.returncode != 0:
-                return None
-            with open(output_file_name) as output_file:
-                html = output_file.read()
-                return html
-        finally:
-            os.unlink(output_file_name)
 
 _html_regex_filters = [
     (re.compile(r'>\s+<'), r'><'),

@@ -11,7 +11,8 @@ from packages.core.lang import to_locale
 from apps.content.models import SiteLanguage, Topic
 from apps.content.selectors.pages import get_message, get_topic_by_slug
 from apps.content.services.links import build_message_path, build_topic_path
-from packages.infrastructure.document_import import convert_document_to_html, parse_imported_html
+from packages.infrastructure.abiword import convert_document_to_html
+from packages.infrastructure.document_import import parse_imported_html
 from apps.content.services.author import format_author
 
 def admin_api(fn):

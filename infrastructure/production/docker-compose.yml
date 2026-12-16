@@ -19,6 +19,7 @@ x-app-env: &app-env
     GOATCOUNTER_HOSTNAME:
     MEILI_URL: http://meilisearch:7700
     MEILI_MASTER_KEY:
+    ABIWORD_URL: http://abiword:8080
 
 services:
     server:
@@ -69,6 +70,14 @@ services:
             <<: *app-env
             INTERNAL_HOSTS: cron
             MAIN_URL: main:8000
+        deploy:
+            resources:
+                limits:
+                    cpus: '0.5'
+
+    abiword:
+        image: ghcr.io/logos-gospel-web/abiword:latest
+        restart: unless-stopped
         deploy:
             resources:
                 limits:

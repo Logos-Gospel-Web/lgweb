@@ -40,6 +40,17 @@ def meilisearch_master_key() -> str:
     return _env('MEILI_MASTER_KEY')
 
 
+def abiword_url() -> str:
+    return _env('ABIWORD_URL').rstrip('/')
+
+
+def abiword_timeout() -> float:
+    try:
+        return float(_env('ABIWORD_TIMEOUT', '30'))
+    except ValueError:
+        return 30.0
+
+
 def brevo_api_key() -> str:
     return _env('BREVO_API_KEY')
 
