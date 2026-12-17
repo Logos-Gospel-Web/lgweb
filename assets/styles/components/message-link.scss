@@ -1,0 +1,15 @@
+@use "../icons";
+@use "../link";
+@use '../variables' as *;
+
+.message__link {
+    @extend .link--subtle;
+    color: theme("link");
+
+    &::after {
+        font-family: icon;
+        content: "\00a0#{icons.$arrow-right}";
+        display: inline;
+        line-height: 0;
+    }
+}

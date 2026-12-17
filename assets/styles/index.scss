@@ -8,6 +8,7 @@
 @use "./components/breadcrumb";
 @use "./components/footer";
 @use "./components/header" with ( $nav-threshold: $nav-threshold );
+@use "./components/message-link";
 @use "./components/range-slider";
 @use "./components/search_form";
 @use "./components/sidebar";

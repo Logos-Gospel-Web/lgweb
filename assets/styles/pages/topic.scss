@@ -8,12 +8,18 @@
     margin: 1em 0;
     border: none;
     text-align: center;
+    box-shadow: shadow(1);
+    border-radius: 12px;
+    overflow: hidden;
 
     & td {
-        padding: .25em .5em;
+        padding: .35em .5em;
 
         &:first-child {
-            padding: .5em;
+            padding: .5em 0 .5em .5em;
+            vertical-align: top;
+            width: 1%;
+            white-space: nowrap;
         }
     }
 
@@ -31,19 +37,11 @@
             background-color: theme("gray");
         }
 
-        & > td:first-child {
+        & > td:nth-child(2) {
+            padding: .5em;
             text-align: left;
         }
     }
-}
-
-.topic__message {
-    @extend .link;
-}
-
-.topic__download-icon {
-    @include icons.icon-download;
-    padding-right: .1em;
 }
 
 .topic__new {

@@ -92,7 +92,7 @@
 }
 @mixin icon-minus {
     &::before {
-        content: "\f068";
+        content: "\f069";
     }
 }
 @mixin icon-font-size {
@@ -115,8 +115,15 @@
         content: "\f105";
     }
 }
-@mixin icon-download {
+@mixin icon-audio {
     &::before {
-        content: "\e900";
+        content: "\e910";
     }
 }
+@mixin icon-document {
+    &::before {
+        content: "\e926";
+    }
+}
+
+$arrow-right: "\f105";

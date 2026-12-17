@@ -30,22 +30,10 @@
     text-align: right;
 }
 
-.blog__topic-nav {
-    background-color: white;
+.blog__topic {
     border: 1px solid #e0e0e0;
-    padding: 8px;
-    margin-bottom: 20px;
-    box-shadow: shadow(1);
-    border-radius: 12px;
 
     @media screen and (min-width: 960px) {
         display: none;
-    }
-}
-
-.blog__topic-nav-item {
-    padding: 0.5em;
-    &+& {
-        border-top: 1px solid rgba(0, 0, 0, 0.1);
     }
 }
