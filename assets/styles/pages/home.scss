@@ -127,11 +127,15 @@ $latest-border-radius: 12px;
 
 .latest__arrow {
     display: table-cell;
-    @include icons.icon-angle-right;
     vertical-align: middle;
     padding: 0 12px;
     font-size: 1.25em;
     color: #666;
+    font-family: icon;
+
+    &::before {
+        content: icons.$icon-angle-right;
+    }
 }
 
 @media not screen and (min-width: 720px) {

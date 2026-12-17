@@ -26,7 +26,9 @@
         background-color: color.change(theme("primary"), $alpha: 20%);
     }
 
-    @include icons.icon-audio;
+    &::before {
+        content: icons.$icon-audio;
+    }
 }
 
 .attachment--document {
@@ -37,5 +39,7 @@
         background-color: color.change(theme("link"), $alpha: 15%);
     }
 
-    @include icons.icon-document;
+    &::before {
+        content: icons.$icon-document;
+    }
 }

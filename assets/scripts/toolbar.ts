@@ -23,7 +23,7 @@ function storeFontSize(val: number) {
 
 function registerFontSizeButton(toolbar: HTMLElement) {
     const button = document.createElement('div')
-    button.className = 'icon toolbar__font-size'
+    button.className = 'toolbar__font-size'
     toolbar.insertBefore(button, toolbar.firstChild)
 
     const initialValue = getInitialFontSize()
@@ -45,7 +45,7 @@ function registerFontSizeButton(toolbar: HTMLElement) {
     popup.appendChild(controls)
 
     const minus = document.createElement('div')
-    minus.className = 'icon font-size__button font-size__button--minus'
+    minus.className = 'font-size__button font-size__button--minus'
     controls.appendChild(minus)
 
     const sliderContainer = document.createElement('div')
@@ -54,7 +54,7 @@ function registerFontSizeButton(toolbar: HTMLElement) {
     controls.appendChild(sliderContainer)
 
     const plus = document.createElement('div')
-    plus.className = 'icon font-size__button font-size__button--plus'
+    plus.className = 'font-size__button font-size__button--plus'
     controls.appendChild(plus)
 
     listen(plus, 'click', () => {
@@ -72,7 +72,7 @@ function registerFontSizeButton(toolbar: HTMLElement) {
 
 function registerQRCodeButton(toolbar: HTMLElement) {
     const button = document.createElement('div')
-    button.className = 'icon toolbar__qrcode'
+    button.className = 'toolbar__qrcode'
     toolbar.insertBefore(button, toolbar.firstChild)
 
     const container = document.createElement('div')
@@ -84,7 +84,7 @@ function registerQRCodeButton(toolbar: HTMLElement) {
     container.appendChild(popup)
 
     const close = document.createElement('div')
-    close.className = 'icon qrcode__close'
+    close.className = 'qrcode__close'
     popup.appendChild(close)
 
     listen(button, 'click', () => {
@@ -109,7 +109,7 @@ function registerQRCodeButton(toolbar: HTMLElement) {
 
 function registerShareButton(toolbar: HTMLElement) {
     const button = document.createElement('div')
-    button.className = 'icon toolbar__share'
+    button.className = 'toolbar__share'
     toolbar.insertBefore(button, toolbar.firstChild)
 
     listen(button, 'click', () => {
@@ -124,7 +124,7 @@ function registerShareButton(toolbar: HTMLElement) {
 
 function registerSearchButton(toolbar: HTMLElement) {
     const button = document.createElement('div')
-    button.className = 'icon toolbar__search'
+    button.className = 'toolbar__search'
     toolbar.appendChild(button)
 
     const container = document.querySelector<HTMLElement>('.search-bar')!
@@ -212,7 +212,7 @@ let toolbarExpanded = false
 
 function registerToggleButton(toolbar: HTMLElement) {
     const button = document.createElement('div')
-    button.className = 'icon toolbar__toggle'
+    button.className = 'toolbar__toggle'
     toolbar.insertBefore(button, toolbar.firstChild)
 
     listen(button, 'click', () => {

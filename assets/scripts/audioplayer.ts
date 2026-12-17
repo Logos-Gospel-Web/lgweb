@@ -19,7 +19,7 @@ function createAudioPlayer(player: HTMLAudioElement) {
     container.appendChild(playPauseButton)
 
     const playPauseIcon = document.createElement('span')
-    playPauseIcon.className = 'icon icon--play'
+    playPauseIcon.className = 'icon--play'
     playPauseButton.appendChild(playPauseIcon)
 
     const currentTimeLabel = document.createElement('div')
@@ -76,7 +76,7 @@ function createAudioPlayer(player: HTMLAudioElement) {
     container.appendChild(volumeButton)
 
     const volumeIcon = document.createElement('span')
-    volumeIcon.className = 'icon icon--volume-high'
+    volumeIcon.className = 'icon--volume-high'
     volumeButton.appendChild(volumeIcon)
 
     const volumeBar = document.createElement('div')
@@ -89,13 +89,13 @@ function createAudioPlayer(player: HTMLAudioElement) {
         value: 1,
         onChange(val) {
             if (val === 0) {
-                volumeIcon.className = 'icon icon--volume-mute'
+                volumeIcon.className = 'icon--volume-mute'
             } else if (val < 0.3) {
-                volumeIcon.className = 'icon icon--volume-low'
+                volumeIcon.className = 'icon--volume-low'
             } else if (val < 0.7) {
-                volumeIcon.className = 'icon icon--volume-medium'
+                volumeIcon.className = 'icon--volume-medium'
             } else {
-                volumeIcon.className = 'icon icon--volume-high'
+                volumeIcon.className = 'icon--volume-high'
             }
             player.volume = val
         },
@@ -137,13 +137,13 @@ function createAudioPlayer(player: HTMLAudioElement) {
     })
 
     function play() {
-        playPauseIcon.className = 'icon icon--pause'
+        playPauseIcon.className = 'icon--pause'
         hasEnded = false
         player.play()
     }
 
     function pause() {
-        playPauseIcon.className = 'icon icon--play'
+        playPauseIcon.className = 'icon--play'
         player.pause()
     }
 

@@ -34,6 +34,12 @@
 
 .contact__error {
     color: red;
+
+    &::before {
+        font-family: icon;
+        content: icons.$icon-success;
+        padding-right: 0.5em;
+    }
 }
 
 .contact__input--first {
@@ -66,16 +72,10 @@
 
 .contact__success {
     color: #00cc00;
-}
 
-.contact__success-icon {
-    @include icons.icon-success;
-    display: inline-block;
-    margin-right: 0.5em;
-}
-
-.contact__error-icon {
-    @include icons.icon-error;
-    display: inline-block;
-    margin-right: 0.5em;
+    &::before {
+        font-family: icon;
+        content: icons.$icon-success;
+        padding-right: 0.5em;
+    }
 }

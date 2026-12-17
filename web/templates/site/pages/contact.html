@@ -8,10 +8,7 @@
     <span class="contact__required">
         <span> * </span>
         {% if error %}
-            <span class="contact__error">
-                <span class="icon contact__error-icon"></span>
-                <span>{{ error }}</span>
-            </span>
+            <span class="contact__error">{{ error }}</span>
         {% endif %}
     </span>
 </div>
@@ -22,15 +19,9 @@
     <div class="site-content">
         {% if status %}
             {% if sent %}
-                <div class="contact__status contact__success">
-                    <span class="icon contact__success-icon"></span>
-                    <span>{{ status }}</span>
-                </div>
+                <div class="contact__status contact__success">{{ status }}</div>
             {% else %}
-                <div class="contact__status contact__error">
-                    <span class="icon contact__error-icon"></span>
-                    <span>{{ status }}</span>
-                </div>
+                <div class="contact__status contact__error">{{ status }}</div>
             {% endif %}
         {% endif %}
         <h1 class="title">{% translate '聯絡我們' %}</h1>

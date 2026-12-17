@@ -37,9 +37,11 @@
 .toolbar__toggle {
     font-size: 28px;
     padding: 22.5px 0;
-    @include icons.icon-angle-right;
 
     &::before {
+        content: icons.$icon-angle-right;
+        font-family: icon;
+        line-height: 0;
         padding-bottom: 3px;
         transform: rotate(180deg);
         transition: all .2s ease-in-out;
@@ -57,8 +59,12 @@
 }
 
 .toolbar__search {
-    @include icons.icon-search;
-    padding: 23px 0 25px;
+    &::before {
+        content: icons.$icon-search;
+        font-family: icon;
+        line-height: 0;
+        padding: 23px 0 25px;
+    }
 }
 
 .toolbar__edit {
@@ -67,13 +73,21 @@
 }
 
 .toolbar__qrcode {
-    @include icons.icon-qrcode;
-    padding: 24px 0;
+    &::before {
+        content: icons.$icon-qrcode;
+        font-family: icon;
+        line-height: 0;
+        padding: 24px 0;
+    }
 }
 
 .toolbar__share {
-    @include icons.icon-share;
-    padding: 24px 0;
+    &::before {
+        content: icons.$icon-share;
+        font-family: icon;
+        line-height: 0;
+        padding: 24px 0;
+    }
 }
 
 .toolbar__language {
@@ -82,7 +96,11 @@
 }
 
 .toolbar__font-size {
-    @include icons.icon-font-size;
+    &::before {
+        font-family: icon;
+        line-height: 0;
+        content: icons.$icon-font-size;
+    }
     padding: 23px 0 25px;
 }
 
@@ -147,11 +165,17 @@
 }
 
 .font-size__button--plus {
-    @include icons.icon-plus;
+    &::before {
+        content: icons.$icon-plus;
+        font-family: icon;
+    }
 }
 
 .font-size__button--minus {
-    @include icons.icon-minus;
+    &::before {
+        content: icons.$icon-minus;
+        font-family: icon;
+    }
 }
 
 .qrcode {
@@ -199,8 +223,11 @@
     text-align: center;
     line-height: 1.5;
     cursor: pointer;
+    font-family: icon;
 
-    @include icons.icon-close;
+    &::before {
+        content: icons.$icon-close;
+    }
 
     &:hover {
         background-color: #999;

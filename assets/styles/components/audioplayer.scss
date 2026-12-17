@@ -6,7 +6,6 @@
     height: 32px;
     width: 100%;
     color: white;
-    font-weight: 700;
     font-size: 11px;
     background: #2b2d2d;
     background: linear-gradient(#4a4c4d, #2b2d2d);
@@ -69,6 +68,7 @@
 
 .audio__time {
     padding: 0 10px;
+    font-weight: 700;
 }
 
 .audio__slider--volume {
@@ -85,26 +85,44 @@
 }
 
 .icon--play {
-    @include icons.icon-play;
+    &::before {
+        font-family: icon;
+        content: icons.$icon-play;
+    }
 }
 
 .icon--pause {
-    @include icons.icon-pause;
+    &::before {
+        font-family: icon;
+        content: icons.$icon-pause;
+    }
 }
 
 .icon--volume-high {
-    @include icons.icon-volume-high;
+    &::before {
+        font-family: icon;
+        content: icons.$icon-volume-high;
+    }
 }
 
 .icon--volume-medium {
-    @include icons.icon-volume-medium;
+    &::before {
+        font-family: icon;
+        content: icons.$icon-volume-medium;
+    }
 }
 
 .icon--volume-low {
-    @include icons.icon-volume-low;
+    &::before {
+        font-family: icon;
+        content: icons.$icon-volume-low;
+    }
 }
 
 .icon--volume-mute {
-    @include icons.icon-volume-mute;
+    &::before {
+        font-family: icon;
+        content: icons.$icon-volume-mute;
+    }
 }
 
