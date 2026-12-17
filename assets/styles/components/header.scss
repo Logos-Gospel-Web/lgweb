@@ -78,6 +78,7 @@ header,
 }
 
 .nav__arrow {
+    font-family: icon;
     display: table-cell;
     vertical-align: middle;
 }
@@ -187,13 +188,16 @@ header,
     }
 
     .nav__arrow {
-        @include icons.icon-caret-down;
         width: 10px;
         transform-origin: 9px center;
         transition: all .2s ease;
         letter-spacing: -4px;
         font-size: 16px;
         text-align: right;
+
+        &::before {
+            content: icons.$icon-caret-down;
+        }
     }
 
     .nav__sublist {
@@ -287,12 +291,12 @@ header,
     }
 
     .nav__arrow {
-        @include icons.icon-chevron-down;
         font-size: 16px;
         width: 48px;
         text-align: center;
 
         &::before {
+            content: icons.$icon-chevron-down;
             display: block;
             transform: rotate(-90deg);
             transition: transform 0.2s ease;
@@ -333,6 +337,7 @@ header,
             transform: scaleY(1);
             transition: visibility 0s, all .2s ease;
         }
+
         .nav__arrow::before {
             transform: rotate(0deg);
         }

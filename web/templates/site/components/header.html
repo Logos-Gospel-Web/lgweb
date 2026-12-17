@@ -27,14 +27,14 @@
         <a href="{{ link }}{{ url_suffix }}" class="nav__item-link">
             <span class="nav__item-label">{% localize title %}</span>
             {% if children %}
-                <span class="icon nav__arrow nav__toggle"></span>
+                <span class="nav__arrow nav__toggle"></span>
             {% endif %}
         </a>
     {% else %}
         <span class="nav__item-link{% if children %} nav__toggle{% endif %}">
             <span class="nav__item-label">{% localize title %}</span>
             {% if children %}
-                <span class="icon nav__arrow"></span>
+                <span class="nav__arrow"></span>
             {% endif %}
         </span>
     {% endif %}

@@ -23,7 +23,6 @@
 }
 
 .search-form__button {
-    @include icons.icon-search;
     padding: 0 8px;
     border: none;
     outline: none;
@@ -33,4 +32,10 @@
     right: 16px;
     top: 18px;
     font-size: 20px;
+    font-family: icon;
+    line-height: 0;
+
+    &::before {
+        content: icons.$icon-search;
+    }
 }
