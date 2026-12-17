@@ -1,3 +1,4 @@
+@use "sass:color";
 @use "../icons";
 @use "../link";
 @use "../variables" as *;
@@ -25,17 +26,30 @@
     margin: 0 auto;
 }
 
-.attachments {
+.message__attachments {
     margin: 1em 0 2em;
 
     .attachment {
         font-weight: 700;
         margin-right: 1em;
     }
-}
 
-.attachment__icon {
-    @include icons.icon-download;
+    .attachment--audio {
+        border: .1em solid color.change(theme("primary"), $alpha: 30%);
+
+        &:hover {
+            border-color: color.change(theme("primary"), $alpha: 40%);
+        }
+    }
+
+    .attachment--document {
+        border: .1em solid color.change(theme("link"), $alpha: 20%);
+
+        &:hover {
+            border-color: color.change(theme("link"), $alpha: 30%);
+        }
+    }
+
 }
 
 .message__end {

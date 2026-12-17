@@ -8,9 +8,9 @@
 {% partialdef row %}
 {% with audio=message|audio_dl document=message|document_dl %}
 <tr>
+    <td>{{ message|display_prefix:language }}</td>
     <td>
-        <span>{{ message|display_prefix:language }} </span>
-        <a class="topic__message" href="{{ message|page_link:topic.slug }}{{ url_suffix }}">{% localize message.title %}</a>
+        <a class="message__link" href="{{ message|page_link:topic.slug }}{{ url_suffix }}">{% localize message.title %}</a>
         {% if message|is_published_this_month:now %}
             <span class="topic__new">NEW</span>
         {% endif %}
@@ -21,7 +21,7 @@
     {% if has_audio %}
         {% if audio %}
             <td>
-                <a class="attachment" href="{{ audio }}" target="_blank" download><span class="icon topic__download-icon"></span>{% translate '錄音' %}</a>
+                <a class="attachment attachment--audio" href="{{ audio }}" target="_blank" download>{% translate '錄音' %}</a>
             </td>
         {% else %}
             <td>{% translate '不設錄音' %}</td>
@@ -29,7 +29,7 @@
     {% endif %}
     {% if document %}
         <td>
-            <a class="attachment" href="{{ document }}" target="_blank" download><span class="icon topic__download-icon"></span>{% translate '文字檔' %}</a>
+            <a class="attachment attachment--document" href="{{ document }}" target="_blank" download>{% translate '文字檔' %}</a>
         </td>
     {% else %}
         <td>{% translate '不設文字檔' %}</td>
@@ -58,9 +58,9 @@
             <thead>
                 <tr>
                     {% if has_audio %}
-                        <td>{% translate '網上閱讀/收聽' %}</td>
+                        <td colspan="2">{% translate '網上閱讀/收聽' %}</td>
                     {% else %}
-                        <td>{% translate '網上閱讀' %}</td>
+                        <td colspan="2">{% translate '網上閱讀' %}</td>
                     {% endif %}
                     {% if author_label %}
                         <td>{{ author_label }}</td>

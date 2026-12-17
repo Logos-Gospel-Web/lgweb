@@ -31,14 +31,18 @@
             <h1 class="title title--blog">{% localize topic.title %}</h1>
         {% endif %}
         {% if topic_messages|length > 1 %}
-            <nav class="blog__topic-nav">
-                {% for item in sidebar.messages %}
-                    <div class="blog__topic-nav-item">
-                        <span>{{ item|display_prefix:language }} </span>
-                        <a class="link" href="{{ item|page_link:topic.slug }}{{ url_suffix }}">{% localize item.title %}</a>
-                    </div>
-                {% endfor %}
-            </nav>
+            <table class="topic blog__topic">
+                <tbody>
+                    {% for item in sidebar.messages %}
+                        <tr>
+                            <td>{{ item|display_prefix:language }}</td>
+                            <td>
+                                <a class="message__link" href="{{ item|page_link:topic.slug }}{{ url_suffix }}">{% localize item.title %}</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
         {% endif %}
         {% for message in topic_messages reversed %}
             {% partial item %}
