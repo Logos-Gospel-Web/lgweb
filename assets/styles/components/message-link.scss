@@ -9,7 +9,6 @@
     &::after {
         font-family: icon;
         content: "\00a0#{icons.$icon-angle-right}";
-        display: inline-block;
         line-height: 0;
     }
 }
