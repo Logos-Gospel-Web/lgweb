@@ -81,3 +81,22 @@ export function delegate<K extends keyof HTMLElementEventMap>(
     }
     return listen(document.body, event, handler, passive)
 }
+
+export function listenAway(
+    selector: string,
+    event: keyof HTMLElementEventMap,
+    listener: () => void,
+    passive?: boolean,
+) {
+    const handler = (event: Event) => {
+        let element = event.target as HTMLElement | null
+
+        if (element) {
+            element = element.closest(selector)
+            if (!element) {
+                listener()
+            }
+        }
+    }
+    return listen(document.body, event, handler, passive)
+}
