@@ -14,13 +14,6 @@
 
     & td {
         padding: .35em .5em;
-
-        &:first-child {
-            padding: .5em 0 .5em .5em;
-            vertical-align: top;
-            width: 1%;
-            white-space: nowrap;
-        }
     }
 
     & > thead {
@@ -37,7 +30,14 @@
             background-color: theme("gray");
         }
 
-        & > td:nth-child(2) {
+        > td:first-child {
+            padding: .5em 0 .5em .5em;
+            vertical-align: top;
+            width: 1%;
+            white-space: nowrap;
+        }
+
+        > td:nth-child(2) {
             padding: .5em;
             text-align: left;
         }

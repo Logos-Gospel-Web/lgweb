@@ -105,6 +105,7 @@
 }
 
 .font-size {
+    display: none;
     background-color: theme("gray");
     text-align: center;
     position: fixed;
@@ -115,10 +116,6 @@
     border-radius: 4px;
     user-select: none;
     box-shadow: shadow(2);
-}
-
-.font-size--hidden {
-    display: none;
 }
 
 .font-size__title {
@@ -179,6 +176,7 @@
 }
 
 .qrcode {
+    display: none;
     z-index: 10;
     position: fixed;
     top: 0;
@@ -186,10 +184,6 @@
     left: 0;
     right: 0;
     background-color: rgba(0, 0, 0, .9);
-}
-
-.qrcode--hidden {
-    display: none;
 }
 
 .qrcode__container {
@@ -235,6 +229,7 @@
 }
 
 .search-bar {
+    display: none;
     z-index: 10;
     position: fixed;
     top: 0;
@@ -244,10 +239,6 @@
     text-align: center;
     background-color: rgba(0, 0, 0, .9);
     padding: 0 12px;
-}
-
-.search-bar--hidden {
-    display: none;
 }
 
 .search-bar__container {
@@ -261,4 +252,8 @@
 
     top: 20px;
     right: 12px;
+}
+
+.toolbar__popup--visible {
+    display: block;
 }

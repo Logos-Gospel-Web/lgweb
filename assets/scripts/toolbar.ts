@@ -1,4 +1,4 @@
-import { listen } from './events'
+import { listen, listenAway } from './events'
 import { renderQRCode } from './qrcode'
 import { createRangeSlider } from './range-slider'
 
@@ -66,7 +66,11 @@ function registerFontSizeButton(toolbar: HTMLElement) {
     })
 
     listen(button, 'click', () => {
-        popup.classList.toggle('font-size--hidden')
+        popup.classList.toggle('toolbar__popup--visible')
+    })
+
+    listenAway('.font-size, .toolbar__font-size', 'click', () => {
+        popup.classList.remove('toolbar__popup--visible')
     })
 }
 
@@ -76,7 +80,7 @@ function registerQRCodeButton(toolbar: HTMLElement) {
     toolbar.insertBefore(button, toolbar.firstChild)
 
     const container = document.createElement('div')
-    container.className = 'qrcode qrcode--hidden'
+    container.className = 'qrcode'
     document.getElementById('app')!.appendChild(container)
 
     const popup = document.createElement('div')
@@ -99,11 +103,17 @@ function registerQRCodeButton(toolbar: HTMLElement) {
             ) + 'px'
         popup.style.width = qrcodeSize
         popup.style.height = qrcodeSize
-        container.classList.remove('qrcode--hidden')
+        container.classList.add('toolbar__popup--visible')
+    })
+
+    listen(container, 'click', (ev) => {
+        if (ev.target === ev.currentTarget) {
+            container.classList.remove('toolbar__popup--visible')
+        }
     })
 
     listen(close, 'click', () => {
-        container.classList.add('qrcode--hidden')
+        container.classList.remove('toolbar__popup--visible')
     })
 }
 
@@ -131,22 +141,22 @@ function registerSearchButton(toolbar: HTMLElement) {
     const input = container.querySelector<HTMLInputElement>(
         '.search-form__input',
     )!
+    const close = document.createElement('div')
+    close.className = 'search-bar__close'
+    container.insertBefore(close, container.firstChild)
+
     listen(button, 'click', () => {
-        container.classList.remove('search-bar--hidden')
+        container.classList.add('toolbar__popup--visible')
         input.focus()
     })
     listen(container, 'click', (ev) => {
         if (ev.target === ev.currentTarget) {
-            container.classList.add('search-bar--hidden')
+            container.classList.remove('toolbar__popup--visible')
         }
     })
-    listen(
-        document.querySelector<HTMLElement>('.search-bar__close')!,
-        'click',
-        () => {
-            container.classList.add('search-bar--hidden')
-        },
-    )
+    listen(close, 'click', () => {
+        container.classList.remove('toolbar__popup--visible')
+    })
 }
 
 const editPermissionKey = 'edit-permission'

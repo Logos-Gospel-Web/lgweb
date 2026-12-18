@@ -1,14 +1,13 @@
 {% load i18n %}
 {% load page_link %}
 <div class="toolbar">
-<a class="toolbar__language" href="{{ request.path|switch_language }}{{ url_suffix }}">{% translate 'Language' %}</a>
+    <a class="toolbar__language" href="{{ request.path|switch_language }}{{ url_suffix }}">{% translate 'Language' %}</a>
 </div>
-<div class="font-size font-size--hidden">
+<div class="font-size">
     <div class="font-size__title">{% translate '字體大小' %}</div>
 </div>
-<div class="search-bar search-bar--hidden">
+<div class="search-bar">
     <div class="search-bar__container">
-        <div class="search-bar__close"></div>
         {% include './search_form.html' with keyword='' %}
     </div>
 </div>

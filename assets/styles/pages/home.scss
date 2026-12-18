@@ -25,7 +25,7 @@
     padding: 24px 0.2em 12px 0.5em;
     font-weight: 700;
     text-align: center;
-    font-size: 32px;
+    font-size: 2em;
     overflow-wrap: break-word;
 }
 
@@ -241,6 +241,7 @@ $latest-border-radius: 12px;
 .promo__title {
     color: theme("secondary");
     font-size: 1.1em;
+    font-weight: 700;
 }
 
 .promo__description {
