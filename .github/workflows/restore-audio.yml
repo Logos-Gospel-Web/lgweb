@@ -3,6 +3,13 @@ name: Restore Audio
 on:
   workflow_dispatch:
     inputs:
+      environment:
+        type: choice
+        description: Deployment environment whose S3 credentials and bucket to use
+        options:
+          - edge
+          - production
+        default: edge
       dry_run:
         type: boolean
         description: List files that would be restored without modifying them
@@ -22,10 +29,29 @@ concurrency:
 jobs:
   restore:
     runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
     timeout-minutes: 360
     steps:
       - name: Checkout current branch
         uses: actions/checkout@v7
+
+      - name: Check S3 configuration
+        shell: bash
+        env:
+          S3_ENDPOINT_URL: "${{ secrets.S3_ENDPOINT_URL }}"
+          S3_ACCESS_KEY_ID: "${{ secrets.S3_ACCESS_KEY_ID }}"
+          S3_SECRET_ACCESS_KEY: "${{ secrets.S3_SECRET_ACCESS_KEY }}"
+          S3_BUCKET_NAME: "${{ vars.S3_BUCKET_NAME }}"
+          ENVIRONMENT_NAME: "${{ inputs.environment }}"
+        run: |
+          missing=0
+          for name in S3_ENDPOINT_URL S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY S3_BUCKET_NAME; do
+            if [ -z "${!name:-}" ]; then
+              echo "$name is not configured for environment $ENVIRONMENT_NAME" >&2
+              missing=1
+            fi
+          done
+          exit "$missing"
 
       - name: Set up Python
         run: |
